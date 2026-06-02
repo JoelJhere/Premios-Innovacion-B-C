@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- MODELOS DE LA BASE DE DATOS ---
+
+// 1. Administrador (El dueño del negocio)
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Contraseña encriptada
+  createdAt DateTime @default(now())
+}
+
+// 2. Eventos (Los sorteos globales)
+model Event {
+  id             Int       @id @default(autoincrement())
+  name           String
+  drawDate       DateTime
+  salesEndDate   DateTime
+  description    String?
+  ticketPrice    Float     @default(0)
+  isActive       Boolean   @default(true)
+  products       Product[] 
+  orders         Order[]   
+  createdAt      DateTime  @default(now())
+}
+
+// 3. Premios/Productos a sortear
+model Product {
+  id          Int       @id @default(autoincrement())
+  eventId     Int
+  // Si borras el evento, se borran sus premios en cascada
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade) 
+  name        String
+  description String?
+  imageUrl    String?
+  createdAt   DateTime  @default(now())
+  isFeatured  Boolean  @default(false)
+  winningTicketId Int?     @unique
+  winningTicket   Ticket?  @relation(fields: [winningTicketId], references: [id])
+}
+
+// 4. Clientes (Los usuarios que se registran y compran)
+model Customer {
+  id        Int      @id @default(autoincrement())
+  dni       String   @unique
+  fullName  String
+  phone     String
+  email     String   @unique 
+  password  String?  
+  isGuest   Boolean  @default(false)
+  orders    Order[]  
+  createdAt DateTime @default(now())
+}
+
+// 5. Órdenes de Compra (Carrito / Validación Yape)
+model Order {
+  id          Int       @id @default(autoincrement())
+  customerId  Int
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  eventId     Int       // CAMBIO: La orden apunta al Sorteo, no a un premio específico
+  event       Event     @relation(fields: [eventId], references: [id])
+  quantity    Int
+  totalPrice  Float
+  yapeTxId    String?   @unique
+  status      String    @default("PENDIENTE") 
+  tickets     Ticket[]
+  createdAt   DateTime  @default(now())
+}
+
+// 6. Tickets (Los boletos individuales generados tras el pago)
+model Ticket {
+  id           Int      @id @default(autoincrement())
+  orderId      Int
+  ticketCode   String   @unique // Ej: TKT-WQTVG4
+  securityHash String   @unique // Hash para el QR
+  isPrinted    Boolean  @default(false) 
+  isWinner     Boolean  @default(false) 
+  order        Order    @relation(fields: [orderId], references: [id])
+  wonPrize     Product?
+}
