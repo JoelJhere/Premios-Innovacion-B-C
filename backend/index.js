@@ -1,49 +1,29 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const helmet = require('helmet'); // 🛡️ ESCUDO 1: Protege cabeceras HTTP
-const rateLimit = require('express-rate-limit'); // 🛡️ ESCUDO 2: Previene ataques DDoS
+const helmet = require('helmet'); 
+const rateLimit = require('express-rate-limit'); 
 
 const app = express();
 
-// 🛡️ CRÍTICO PARA VPS CON NGINX: Asegura que el Rate-Limit lea la IP real del usuario y no bloquee a todos.
 app.set('trust proxy', 1);
 
-// --- 1. MIDDLEWARES DE SEGURIDAD GLOBAL ---
-
-// 🛡️ HELMET CORREGIDO: Permite conexiones desde otros dominios (Vercel) manteniendo la protección XSS y ocultando tecnología
-app.use(helmet({ crossOriginResourcePolicy: false }));
-
-// Limita a 500 peticiones cada 15 minutos por IP (Subido para evitar bloquear a usuarios legítimos que navegan mucho)
-const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, 
-    max: 500, 
-    message: { error: "Demasiadas peticiones desde esta IP. Por favor, intenta de nuevo más tarde." },
-    standardHeaders: true,
-    legacyHeaders: false,
-});
-// Aplicamos el límite a todas las rutas de la API
-app.use('/api/', limiter);
-
-// --- 2. CONFIGURACIÓN ESTRICTA DE CORS ---
-// Aquí pones SOLO las URLs que tienen permiso para hablar con tu base de datos
+// 🚨 1. EL CORS DEBE SER EL PRIMERO ABSOLUTAMENTE 🚨
 const origenesPermitidos = [
-    'http://localhost:5173', // Frontend en tu PC
-    'http://192.168.1.X:5173', // 👈 CAMBIA LA X por la IP local de tu PC para probar en tu celular
-    'https://premios-innovacion-b-c.vercel.app', // 👈 ⚠️ ¡CRÍTICO! REEMPLAZA ESTO POR LA URL EXACTA QUE TE DIO VERCEL
-    'https://innovacionbc.com', // Tu dominio de producción principal
+    'http://localhost:5173',
+    'https://premios-innovacion-b-c.vercel.app',
+    'https://innovacionbc.com',
     'https://www.innovacionbc.com',
-    'https://premiosinnovacion.com',    
+    'https://premiosinnovacion.com',
     'https://www.premiosinnovacion.com'
 ];
 
 app.use(cors({
     origin: function (origin, callback) {
-        // Permitimos si el origen está en la lista, o si no hay origen (ej. Postman o el propio backend)
         if (!origin || origenesPermitidos.includes(origin)) {
             callback(null, true);
         } else {
-            console.error(`[Seguridad] Bloqueado por CORS intento desde: ${origin}`);
+            console.error(`[Seguridad] Bloqueado por CORS: ${origin}`);
             callback(new Error('No autorizado por CORS'));
         }
     },
