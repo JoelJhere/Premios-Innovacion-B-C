@@ -32,7 +32,9 @@ const origenesPermitidos = [
     'http://192.168.1.X:5173', // 👈 CAMBIA LA X por la IP local de tu PC para probar en tu celular
     'https://premios-innovacion-b-c.vercel.app', // 👈 ⚠️ ¡CRÍTICO! REEMPLAZA ESTO POR LA URL EXACTA QUE TE DIO VERCEL
     'https://innovacionbc.com', // Tu dominio de producción principal
-    'https://www.innovacionbc.com'
+    'https://www.innovacionbc.com',
+    'https://premiosinnovacion.com',    
+    'https://www.premiosinnovacion.com'
 ];
 
 app.use(cors({
