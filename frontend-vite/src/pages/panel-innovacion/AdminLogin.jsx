@@ -31,7 +31,7 @@ export default function AdminLogin() {
 
       if (!response.ok) throw new Error(data.error || 'Error al iniciar sesión');
 
-      localStorage.setItem('token', 'true');
+      localStorage.setItem('Token', 'true');
 
       alert('Login Exitoso. Redirigiendo al Dashboard...');
       navigate('/dashboard'); 
