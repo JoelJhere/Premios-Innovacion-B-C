@@ -29,7 +29,8 @@ const adminLogin = async (req, res) => {
         res.cookie('adminToken', token, {
             httpOnly: true, 
             secure: true,      // ⚠️ OBLIGATORIO: Solo funciona con HTTPS (Lo que configuraremos con Nginx)
-            sameSite: 'none',  // ⚠️ OBLIGATORIO: Permite que Vercel guarde la cookie enviada por tu VPS
+            sameSite: 'none', 
+            domain: 'premiosinnovacion.com', // ⚠️ OBLIGATORIO: Permite que Vercel guarde la cookie enviada por tu VPS
             maxAge: 8 * 60 * 60 * 1000 
         });
 
