@@ -19,11 +19,12 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/admin-auth/login`, {
+      // 1. Agregamos el /api explícitamente a la ruta por si tu API_URL no lo tiene
+      const response = await fetch(`${API_URL}/api/admin-auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: formData.email, password: formData.password }),
-        //credentials: 'include',
+        credentials: 'include', // 2. OBLIGATORIO DESCOMENTAR ESTO para recibir la cookie
       });
 
       const data = await response.json();
