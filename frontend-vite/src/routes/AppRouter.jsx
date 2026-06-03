@@ -17,7 +17,7 @@ import ScrollToTop from '../components/ScrollToTop';
 const ProtectedAdminRoute = ({ children }) => {
   // Aquí lee el token o sesión que guardas al iniciar sesión.
   // OJO: Si guardaste la sesión con otro nombre, cambia 'token' por el nombre correcto.
-  const isAuth = localStorage.getItem('token'); 
+  const isAuth = localStorage.getItem('Token'); 
 
   if (!isAuth) {
     // Si no hay token (no inició sesión), lo patea directo al login
