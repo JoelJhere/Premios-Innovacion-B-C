@@ -22,6 +22,14 @@ export default function PrizeCard({ premio, onComprar }) {
           onError={handleImageError}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
         />
+
+        {/* 👇 NUEVA ETIQUETA REFERENCIAL 👇 */}
+        {premio.isReferential && (
+          <div className="absolute bottom-0 left-0 w-full bg-black/60 backdrop-blur-sm py-1 text-center border-t border-white/10 z-10">
+            <span className="text-[9px] text-gray-300 font-medium uppercase tracking-widest">* Imagen Referencial</span>
+          </div>
+        )}
+
         <div className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-[#0A0A0A]/80 backdrop-blur-md px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-[#D4AF37]/50 flex items-center gap-1 sm:gap-2 shadow-[0_0_10px_rgba(212,175,55,0.2)]">
           <Calendar size={12} className="text-[#D4AF37] sm:w-[14px] sm:h-[14px]" />
           <span className="text-[8px] sm:text-[10px] font-black text-white uppercase tracking-wider">{premio.fechaSorteo}</span>

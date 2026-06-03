@@ -23,7 +23,6 @@ export default function ResumenTab() {
 
   const manejarErrorSesion = () => {
     alert("🔒 Tu sesión ha expirado por inactividad. Por favor, vuelve a ingresar.");
-    localStorage.removeItem('adminToken');
     navigate('/panel-innovacion');
   };
 
@@ -91,9 +90,8 @@ export default function ResumenTab() {
 
       setCargando(true);
       try {
-        const token = localStorage.getItem('adminToken');
+        // 🛡️ REGLA DE ORO APLICADA: Cero localStorage, cero headers.
         const res = await fetch(`${API_URL}/admin/metrics${queryParams}`, {
-          headers: { 'Authorization': `Bearer ${token}` },
           credentials: 'include'
         });
 

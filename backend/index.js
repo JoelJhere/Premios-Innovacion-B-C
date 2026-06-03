@@ -6,15 +6,18 @@ const rateLimit = require('express-rate-limit'); // 🛡️ ESCUDO 2: Previene a
 
 const app = express();
 
+// 🛡️ CRÍTICO PARA VPS CON NGINX: Asegura que el Rate-Limit lea la IP real del usuario y no bloquee a todos.
+app.set('trust proxy', 1);
+
 // --- 1. MIDDLEWARES DE SEGURIDAD GLOBAL ---
 
-// Oculta información de la tecnología del servidor y previene ataques XSS
-//app.use(helmet());
+// 🛡️ HELMET CORREGIDO: Permite conexiones desde otros dominios (Vercel) manteniendo la protección XSS y ocultando tecnología
+app.use(helmet({ crossOriginResourcePolicy: false }));
 
-// Limita a 100 peticiones cada 15 minutos por IP (Protección contra DDoS y Bots)
+// Limita a 500 peticiones cada 15 minutos por IP (Subido para evitar bloquear a usuarios legítimos que navegan mucho)
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, 
-    max: 100, 
+    max: 500, 
     message: { error: "Demasiadas peticiones desde esta IP. Por favor, intenta de nuevo más tarde." },
     standardHeaders: true,
     legacyHeaders: false,
@@ -27,13 +30,14 @@ app.use('/api/', limiter);
 const origenesPermitidos = [
     'http://localhost:5173', // Frontend en tu PC
     'http://192.168.1.X:5173', // 👈 CAMBIA LA X por la IP local de tu PC para probar en tu celular
-    'https://innovacionbc.com', // 👈 Tu dominio real de producción
+    'https://premios-innovacion-b-c.vercel.app', // 👈 ⚠️ ¡CRÍTICO! REEMPLAZA ESTO POR LA URL EXACTA QUE TE DIO VERCEL
+    'https://innovacionbc.com', // Tu dominio de producción principal
     'https://www.innovacionbc.com'
 ];
 
 app.use(cors({
     origin: function (origin, callback) {
-        // Permitimos si el origen está en la lista, o si no hay origen (ej. Postman o tu propio backend)
+        // Permitimos si el origen está en la lista, o si no hay origen (ej. Postman o el propio backend)
         if (!origin || origenesPermitidos.includes(origin)) {
             callback(null, true);
         } else {

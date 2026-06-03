@@ -138,10 +138,12 @@ const processPurchase = async (req, res) => {
 
         const { dni, fullName, phone, email } = customerData;
 
+        // AQUÍ EMPIEZA LA TRANSACCIÓN (Esta fue la línea que se borró por accidente)
         const result = await prisma.$transaction(async (tx) => {
-            const event = await tx.event.findUnique({ 
-                where: { id: parseInt(eventId) }
-            });
+            
+            // FOR UPDATE bloquea la fila del evento transitoriamente para evitar tickets duplicados
+            const eventos = await tx.$queryRaw`SELECT * FROM "Event" WHERE id = ${parseInt(eventId)} FOR UPDATE`;
+            const event = eventos[0];
 
             if (!event) throw new Error("El evento seleccionado no existe.");
 
@@ -223,13 +225,12 @@ const processPurchase = async (req, res) => {
             const createdTickets = await tx.ticket.findMany({ where: { orderId: order.id } });
             
             return { order, customer, event, createdTickets };
-        });
+        }); 
+        // AQUÍ TERMINA LA TRANSACCIÓN
 
-        try {
-            await sendAdminWhatsAppNotification(result.order, result.customer, result.event);
-        } catch (waError) {
-            console.error("❌ [WhatsApp] Error:", waError.message);
-        }
+        // Notificación en background sin await (No traba la página web)
+        sendAdminWhatsAppNotification(result.order, result.customer, result.event)
+            .catch(waError => console.error("❌ [WhatsApp] Error en background:", waError.message));
 
         res.status(201).json({ mensaje: "Compra registrada exitosamente.", datos: result });
 

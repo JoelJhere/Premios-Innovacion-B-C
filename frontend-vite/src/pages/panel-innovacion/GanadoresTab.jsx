@@ -50,15 +50,13 @@ export default function GanadoresTab() {
     if (!eventoSeleccionado) return;
     
     setCargando(true);
-    try {
-      const token = localStorage.getItem('adminToken');
-      
+    try {      
       const [resPremios, resTickets] = await Promise.all([
         fetch(`${API_URL}/admin/premios/${eventoSeleccionado}/ganadores`, { 
-          headers: { 'Authorization': `Bearer ${token}` }, credentials: 'include' 
+          credentials: 'include' 
         }),
         fetch(`${API_URL}/admin/tickets/${eventoSeleccionado}`, { 
-          headers: { 'Authorization': `Bearer ${token}` }, credentials: 'include' 
+          credentials: 'include' 
         })
       ]);
 
@@ -105,12 +103,11 @@ export default function GanadoresTab() {
     if (!window.confirm("¿Confirmar este ticket como el ganador oficial del premio?")) return;
 
     try {
-      const token = localStorage.getItem('adminToken');
+      // 🛡️ CORRECCIÓN: Quitamos el token. Solo dejamos el Content-Type.
       const res = await fetch(`${API_URL}/admin/premios/${productoId}/asignar-ganador`, {
         method: 'PUT',
         headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({ ticketId }),
         credentials: 'include'
@@ -134,10 +131,9 @@ export default function GanadoresTab() {
     if (!window.confirm("¿Estás seguro de quitar a este ganador? El premio volverá a estar vacante.")) return;
 
     try {
-      const token = localStorage.getItem('adminToken');
+      // 🛡️ CORRECCIÓN: Limpieza total de headers
       const res = await fetch(`${API_URL}/admin/premios/${productoId}/quitar-ganador`, {
         method: 'PUT',
-        headers: { 'Authorization': `Bearer ${token}` },
         credentials: 'include'
       });
 

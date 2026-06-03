@@ -1,4 +1,7 @@
-import { Mail, MessageCircle, FileText, BookOpen } from 'lucide-react';
+import { Mail, MessageCircle, FileText, BookOpen }
+from 'lucide-react';
+import { Link } from 'react-router-dom';
+
 
 // ── ÍCONOS NATIVOS SVG ──
 const FacebookIcon = ({ size = 24, className = "" }) => (
@@ -64,9 +67,9 @@ export default function Footer() {
             <h4 className="text-white font-bold uppercase tracking-wider text-sm mb-5">Información Legal</h4>
             <ul className="space-y-4">
               <li>
-                <a href="/terminos" className="flex items-center gap-2 text-gray-400 hover:text-[#D4AF37] transition-colors text-sm font-medium w-fit">
+                <Link to="/terminos" className="flex items-center gap-2 text-gray-400 hover:text-[#D4AF37] transition-colors text-sm font-medium w-fit">
                   <FileText size={18} /> Términos y Condiciones
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -74,7 +77,7 @@ export default function Footer() {
           {/* COLUMNA 4: Libro de Reclamaciones */}
           <div className="py-8 lg:py-0">
             <h4 className="text-white font-bold uppercase tracking-wider text-sm mb-5">Atención al Cliente</h4>
-            <a href="/libro-reclamaciones" className="inline-block bg-white p-3 rounded-xl hover:scale-105 transition-all shadow-[0_0_15px_rgba(255,255,255,0.1)] w-48 group">
+            <Link to="/libro-reclamaciones" className="inline-block bg-white p-3 rounded-xl hover:scale-105 transition-all shadow-[0_0_15px_rgba(255,255,255,0.1)] w-48 group">
               <div className="border-b-2 border-black pb-1 mb-2 text-center">
                 <span className="text-black font-black text-lg leading-none block">LIBRO DE</span>
                 <span className="text-black font-bold text-[11px] leading-none block">RECLAMACIONES</span>
@@ -82,7 +85,7 @@ export default function Footer() {
               <div className="flex justify-center py-1">
                 <BookOpen size={36} className="text-black group-hover:text-[#D4AF37] transition-colors" />
               </div>
-            </a>
+            </Link>
           </div>
 
         </div>

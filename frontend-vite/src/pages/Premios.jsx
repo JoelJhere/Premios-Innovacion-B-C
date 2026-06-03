@@ -65,6 +65,7 @@ export default function Premios() {
             nombre: premio.name,
             descripcion: premio.description,
             imagen: premio.imageUrl,
+            isReferential: premio.isReferential,
             precioTicket: evento.ticketPrice,
             eventoCierre: evento.salesEndDate,
             eventoFecha: evento.drawDate,

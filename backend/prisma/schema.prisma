@@ -45,6 +45,7 @@ model Product {
   imageUrl    String?
   createdAt   DateTime  @default(now())
   isFeatured  Boolean  @default(false)
+  isReferential Boolean @default(false)
   winningTicketId Int?     @unique
   winningTicket   Ticket?  @relation(fields: [winningTicketId], references: [id])
 }

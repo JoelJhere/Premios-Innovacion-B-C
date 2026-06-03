@@ -1,28 +1,24 @@
-const jwt = require('jsonwebtoken');
+// En tu middleware customerAuth.js
+const jwt = require('jsonwebtoken')
 
 const verifyCustomer = (req, res, next) => {
-    const authHeader = req.header('Authorization');
+    const authHeader = req.headers['authorization']; // Se recomienda usar minúsculas en los nombres de headers
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: "Acceso denegado. Token requerido." });
+    if (!authHeader) {
+        return res.status(401).json({ error: "Acceso denegado. No se proporcionó token." });
     }
 
-    const token = authHeader.replace('Bearer ', '');
+    const token = authHeader.split(' ')[1]; // Split es a veces más limpio que replace
+
+    if (!token) {
+        return res.status(401).json({ error: "Formato de token inválido." });
+    }
 
     try {
-        if (!process.env.JWT_SECRET) {
-            throw new Error("Configuración de servidor incompleta (JWT_SECRET no definida).");
-        }
-
-        const verified = jwt.verify(token, process.env.JWT_SECRET);
+        const verified = jwt.verify(token, process.env.JWT_SECRET || 'secreto_super_seguro');
         req.customerId = verified.id;
         next();
     } catch (error) {
-        // 👇 Chismoso hacia adentro
-        if (error.message.includes("JWT_SECRET no definida")) {
-            console.error("[CRÍTICO CustomerAuth]:", error.message);
-        }
-        // 👇 Mentiroso/Genérico hacia afuera
         return res.status(401).json({ error: "Token inválido o expirado." });
     }
 };

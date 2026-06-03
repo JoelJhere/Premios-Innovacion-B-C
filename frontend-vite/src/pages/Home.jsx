@@ -145,6 +145,7 @@ export default function Home() {
               const premioFormateado = {
                 id: premio.id, name: premio.name, nombre: premio.name, description: premio.description,
                 descripcion: premio.description, imageUrl: premio.imageUrl, imagen: premio.imageUrl,
+                isReferential: premio.isReferential,
                 precioTicket: premio.event?.ticketPrice || 0, eventoFecha: premio.event?.drawDate,
                 eventoCierre: premio.event?.salesEndDate,
                 fechaSorteo: premio.event?.drawDate ? new Date(premio.event.drawDate).toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }).toUpperCase() : '',

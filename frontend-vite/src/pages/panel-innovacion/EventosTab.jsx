@@ -16,15 +16,13 @@ export default function EventosTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [savingProduct, setSavingProduct] = useState(false);
-  const [productData, setProductData] = useState({ name: '', description: '' });
+  const [productData, setProductData] = useState({ name: '', description: '', isReferential: true });
   const [imageFile, setImageFile] = useState(null);
-
-  const getAdminToken = () => localStorage.getItem('adminToken');
 
   const fetchEvents = async () => {
     try {
       const res = await fetch(`${API_URL}/eventos`, {
-        headers: { 'Authorization': `Bearer ${getAdminToken()}` }
+        credentials: 'include'
       });
       const data = await res.json();
       if (Array.isArray(data)) {
@@ -39,8 +37,7 @@ export default function EventosTab() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchEvents();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    fetchEvents(); 
   }, []);
 
   // CALCULAMOS CUÁNTOS DESTACADOS ACTIVOS HAY (MÁXIMO 8)
@@ -109,6 +106,7 @@ export default function EventosTab() {
       formData.append('name', productData.name);
       if (productData.description) formData.append('description', productData.description);
       if (imageFile) formData.append('image', imageFile);
+      formData.append('isReferential', productData.isReferential);
 
       const response = await fetch(`${API_URL}/productos/crear`, {
         method: 'POST',
@@ -433,6 +431,20 @@ export default function EventosTab() {
                   className="w-full bg-black border border-white/10 rounded-xl py-2 px-3 text-white text-sm focus:border-[#D4AF37] focus:outline-none 
                   file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#D4AF37] file:text-black hover:file:bg-[#B8860B] transition-all cursor-pointer"
                 />
+              </div>
+
+              {/* 👇 NUEVO CHECKBOX 👇 */}
+              <div className="bg-black/30 border border-white/5 rounded-xl p-3 flex items-start gap-3 mt-2">
+                <input 
+                  type="checkbox" 
+                  id="referencial" 
+                  checked={productData.isReferential} 
+                  onChange={(e) => setProductData({...productData, isReferential: e.target.checked})} 
+                  className="mt-0.5 w-4 h-4 accent-[#D4AF37] cursor-pointer rounded bg-black border-white/20 shrink-0" 
+                />
+                <label htmlFor="referencial" className="text-[11px] text-gray-400 cursor-pointer select-none leading-tight">
+                  Mostrar etiqueta de <strong className="text-white">"Imagen referencial"</strong> en el catálogo público (Recomendado legalmente).
+                </label>
               </div>
               
               <button

@@ -138,7 +138,7 @@ export default function ImpresionTab() {
     if (!nombreCompleto) return "Anónimo";
     const partes = nombreCompleto.trim().split(" ");
     if (partes.length === 1) return partes[0];
-    return `${partes[0]} ${partes[1].charAt(0)}.`;
+    return `${partes[0]} ${partes[1]}`;
   };
 
   const obtenerTamanioFuente = (codigo) => {

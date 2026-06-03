@@ -6,31 +6,36 @@ const prisma = new PrismaClient();
 async function main() {
     console.log('Iniciando creación del Super Administrador...');
 
-    // 1. Verificamos si ya existe para no duplicarlo
+    // 1. Credenciales seguras para producción
+    const adminEmail = 'gerencia@innovacionbc.com'; 
+    const plainPassword = 'Innova_Admin_2026#Secure!'; 
+
+    // 2. Verificamos si ya existe para no duplicarlo
     const existingAdmin = await prisma.admin.findUnique({
-        where: { email: 'admin@innovacionbyc.com' }
+        where: { email: adminEmail }
     });
 
     if (existingAdmin) {
-        console.log('⚠️ El Super Administrador ya existe en la base de datos.');
+        console.log(`⚠️ El Administrador (${adminEmail}) ya existe en la base de datos.`);
         return;
     }
 
-    // 2. Encriptamos la contraseña (Usaremos "1234" por ahora para que coincida con tu frontend)
-    // El '10' es el nivel de "salting" (complejidad matemática de la encriptación)
-    const hashedPassword = await bcrypt.hash('1234', 10);
+    // 3. Encriptamos la contraseña segura
+    const hashedPassword = await bcrypt.hash(plainPassword, 10);
 
-    // 3. Lo guardamos en PostgreSQL
+    // 4. Lo guardamos en PostgreSQL
     await prisma.admin.create({
         data: {
-            email: 'admin@innovacionbyc.com',
+            email: adminEmail,
             password: hashedPassword
         }
     });
 
     console.log('✅ Super Administrador creado con éxito.');
-    console.log('✉️ Correo: admin@innovacionbyc.com');
-    console.log('🔑 Contraseña: 1234 (Encriptada en BD)');
+    console.log('--- GUARDA ESTOS DATOS PARA EL DUEÑO ---');
+    console.log(`✉️ Correo: ${adminEmail}`);
+    console.log(`🔑 Contraseña: ${plainPassword}`);
+    console.log('----------------------------------------');
 }
 
 main()

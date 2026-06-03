@@ -14,17 +14,14 @@ export default function ClientesTab() {
 
   const manejarErrorSesion = () => {
     alert("🔒 Tu sesión ha expirado por inactividad. Por favor, vuelve a ingresar.");
-    localStorage.removeItem('adminToken');
     navigate('/panel-innovacion');
   };
 
   useEffect(() => {
     const fetchClientes = async () => {
       try {
-        const token = localStorage.getItem('adminToken');
         const res = await fetch(`${API_URL}/admin/clientes`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-          credentials: 'include'
+          credentials: 'include' 
         });
 
         if (res.status === 401) return manejarErrorSesion();

@@ -1,0 +1,12 @@
+# Secretos (Lo más importante)
+.env
+.env.*
+
+# Dependencias (Se descargan solas luego)
+node_modules/
+
+# Builds y archivos de sistema
+dist/
+build/
+.DS_Store
+*.log

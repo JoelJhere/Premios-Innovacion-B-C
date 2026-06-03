@@ -19,18 +19,17 @@ const adminLogin = async (req, res) => {
             return res.status(401).json({ error: "Credenciales incorrectas o acceso denegado." });
         }
 
-        // Usamos tu firma original por si el .env está fallando en tu PC
         const token = jwt.sign(
             { id: admin.id, email: admin.email, role: "SUPER_ADMIN" },
             process.env.JWT_SECRET || "FirmaSecretaInnovacion2026", 
             { expiresIn: '8h' }
         );
 
-        // VOLVEMOS A TU COOKIE ORIGINAL (La que te funcionaba sin problemas)
+        // 🛡️ CONFIGURACIÓN BLINDADA PARA PRODUCCIÓN (VERCEL <-> VPS)
         res.cookie('adminToken', token, {
             httpOnly: true, 
-            secure: false, // Relajado para localhost
-            sameSite: 'lax', // Relajado para localhost
+            secure: true,      // ⚠️ OBLIGATORIO: Solo funciona con HTTPS (Lo que configuraremos con Nginx)
+            sameSite: 'none',  // ⚠️ OBLIGATORIO: Permite que Vercel guarde la cookie enviada por tu VPS
             maxAge: 8 * 60 * 60 * 1000 
         });
 
@@ -43,7 +42,12 @@ const adminLogin = async (req, res) => {
 };
 
 const adminLogout = (req, res) => {
-    res.clearCookie('adminToken');
+    // Para borrar la cookie, debemos usar los mismos atributos exactos con los que se creó
+    res.clearCookie('adminToken', {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'none'
+    });
     res.status(200).json({ mensaje: "Sesión cerrada correctamente." });
 };
 

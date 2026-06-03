@@ -313,6 +313,7 @@ const getDashboardMetrics = async (req, res) => {
         const ventasAgrupadas = {};
         ordenesParaGrafico.forEach(orden => {
             const etiquetaFecha = new Date(orden.createdAt).toLocaleDateString('es-PE', {
+                timeZone: 'America/Lima',
                 day: '2-digit', month: 'short'
             });
             ventasAgrupadas[etiquetaFecha] = (ventasAgrupadas[etiquetaFecha] || 0) + orden.totalPrice;

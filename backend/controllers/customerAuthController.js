@@ -22,6 +22,8 @@ const register = async (req, res) => {
             return res.status(400).json({ error: "Todos los campos son obligatorios" });
         }
 
+        const emailEstandarizado = correo.toLowerCase();
+
         // Buscamos si ya existe el DNI o Correo
         let customer = await prisma.customer.findFirst({
             where: { OR: [{ email: correo }, { dni }] }
@@ -62,7 +64,10 @@ const login = async (req, res) => {
     try {
         const { correo, password } = req.body;
 
-        const customer = await prisma.customer.findUnique({ where: { email: correo } });
+        const customer = await prisma.customer.findUnique({ 
+            where: { email: correo.toLowerCase() } 
+        });
+
         if (!customer) return res.status(400).json({ error: "Correo o contraseña incorrectos" });
 
         let isMatch = false;
@@ -134,7 +139,7 @@ const recuperarPassword = async (req, res) => {
         // 🛡️ ESCUDO ANTI-ENUMERACIÓN: Buscamos que AMBOS datos coincidan exactamente
         const customer = await prisma.customer.findFirst({
             where: { 
-                email: correo, 
+                email: correo.toLowerCase(), 
                 dni: dni 
             }
         });

@@ -38,7 +38,6 @@ export default function EscanerTab() {
 
       if (res.status === 401) {
         alert("🔒 Tu sesión ha expirado por inactividad. Por favor, vuelve a ingresar.");
-        localStorage.removeItem('adminToken');
         navigate('/panel-innovacion');
         return;
       }
