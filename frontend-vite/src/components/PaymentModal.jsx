@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react'; // <-- 1. Importamos useRef
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, QrCode, Minus, Plus, Clock, AlertTriangle, FileText, CheckCircle2, ArrowLeft, Copy, Check } from 'lucide-react';
+import { X, QrCode, Minus, Plus, Clock, AlertTriangle, FileText, CheckCircle2, ArrowLeft, Copy, Check, MessageCircle, Smartphone } from 'lucide-react';
 import { API_URL } from '../config/api';
 
 export default function PaymentModal({ isOpen, onClose, premio }) {
@@ -12,22 +12,30 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [numeroCopiado, setNumeroCopiado] = useState(false);
 
-  // 2. Creamos la referencia para el contenedor que hace scroll
   const scrollContainerRef = useRef(null);
-
   const isMobile = typeof window !== 'undefined' ? /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) : false;
 
   const NUMERO_YAPE = "918588556"; 
+  const NUMERO_WHATSAPP = "51918588556"; // Número internacional para el link
+  const totalPagar = premio ? premio.precioTicket * cantidad : 0;
 
-  // Guardado automático anti-recargas
+  // Enlace y QR dinámicos para WhatsApp
+  const mensajeWA = encodeURIComponent(`Hola, acabo de pagar S/${totalPagar} para el sorteo. Mi N° de operación es: ${formData.operacion}. Adjunto mi captura 🧾`);
+  const linkWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${mensajeWA}`;
+  const qrWhatsApp = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(linkWhatsApp)}`;
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     if (name === 'nombres' && !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*$/.test(value)) return;
-    if ((name === 'dni' || name === 'celular' || name === 'operacion') && !/^\d*$/.test(value)) return;
+    // 👇 MODIFICACIÓN: Quitamos 'operacion' de esta validación numérica para que acepte letras de Plin
+    if ((name === 'dni' || name === 'celular') && !/^\d*$/.test(value)) return;
     if (name === 'dni' && value.length > 8) return;
     if (name === 'celular' && value.length > 9) return;
     
-    const newData = { ...formData, [name]: value };
+    // Convertimos la operación a mayúsculas automáticamente
+    const finalValue = name === 'operacion' ? value.toUpperCase() : value;
+    
+    const newData = { ...formData, [name]: finalValue };
     setFormData(newData);
     
     if (name !== 'operacion') {
@@ -88,8 +96,9 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
     if (!aceptaTerminos) {
       setError('Debes aceptar los Términos y Condiciones para participar.'); return;
     }
+    // Verificamos que al menos haya puesto algo (Plin o Yape)
     if (formData.operacion.length < 6) {
-      setError('El N° de Operación Yape es muy corto. Verifica tu captura.'); return;
+      setError('El N° de Operación es muy corto. Verifica tu comprobante.'); return;
     }
     setError('');
     setPaso(3);
@@ -126,10 +135,8 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
     }
   };
 
-  // 3. EFECTO DE AUTO-SCROLL: Observa cuando la variable 'error' cambia
   useEffect(() => {
     if (error && scrollContainerRef.current) {
-      // Damos 100ms para que la animación de la caja roja termine de aparecer
       setTimeout(() => {
         scrollContainerRef.current.scrollTo({
           top: scrollContainerRef.current.scrollHeight,
@@ -173,7 +180,6 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
   }, [isOpen]);
 
   if (!premio) return null;
-  const totalPagar = premio.precioTicket * cantidad;
 
   return (
     <AnimatePresence>
@@ -201,13 +207,12 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
               <h2 className="text-xl font-black text-white uppercase tracking-widest mb-1">
                 {paso === 1 && "Comprar Tickets"}
                 {paso === 2 && "Realizar Pago"}
-                {paso === 3 && "Verifica tus datos"}
+                {paso === 3 && "Confirmación Final"}
                 {paso === 4 && "¡Pago Registrado!"}
               </h2>
               {paso !== 4 && <p className="text-[#D4AF37] text-sm font-bold truncate px-6">{premio.nombre}</p>}
             </div>
 
-            {/* 4. APLICAMOS LA REFERENCIA (ref={scrollContainerRef}) AL DIV CONTENEDOR */}
             <div ref={scrollContainerRef} className="p-5 sm:p-6 overflow-y-auto flex-grow custom-scrollbar">
               
               {/* ================= PASO 1: DATOS ================= */}
@@ -288,10 +293,11 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
 
                   <div className="space-y-4 pt-2">
                     <h3 className="text-[11px] sm:text-xs font-black text-gray-400 uppercase tracking-widest pl-1 flex items-center gap-2">
-                      <QrCode size={14} className="text-[#D4AF37]"/> N° de Operación (6+ dígitos)
+                      <QrCode size={14} className="text-[#D4AF37]"/> N° de Operación / Plin (6+ dígitos)
                     </h3>
                     <div>
-                      <input name="operacion" value={formData.operacion} onChange={handleInputChange} onKeyPress={soloNumeros} type="text" inputMode="numeric" placeholder="Ej: 436544555" className="w-full bg-[#111111] border border-[#742284]/50 rounded-xl px-4 py-4 text-white text-lg text-center focus:border-[#742284] focus:ring-1 focus:ring-[#742284]/50 outline-none transition-all font-black tracking-widest shadow-inner placeholder:text-gray-600 placeholder:font-normal" />
+                      {/* 👇 MODIFICACIÓN: Quitamos el onKeyPress={soloNumeros} y el inputMode */}
+                      <input name="operacion" value={formData.operacion} onChange={handleInputChange} type="text" placeholder="Ej: 436544555 o PLIN123" className="w-full bg-[#111111] border border-[#742284]/50 rounded-xl px-4 py-4 text-white text-lg text-center focus:border-[#742284] focus:ring-1 focus:ring-[#742284]/50 outline-none transition-all font-black tracking-widest shadow-inner placeholder:text-gray-600 placeholder:font-normal" />
                     </div>
                   </div>
 
@@ -304,32 +310,48 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
                 </motion.div>
               )}
 
-              {/* ================= PASO 3: CONFIRMACIÓN ================= */}
+              {/* ================= PASO 3: CONFIRMACIÓN Y WHATSAPP (REDISEÑADO) ================= */}
               {paso === 3 && (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-                  <div className="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4">
-                    <div>
-                      <p className="text-gray-500 text-[10px] uppercase font-bold tracking-widest">Nombre Completo</p>
-                      <p className="text-white font-bold text-lg">{formData.nombres}</p>
+                  
+                  <div className="bg-[#1a1a1a] border border-[#D4AF37]/30 rounded-2xl p-5 text-center">
+                    <h3 className="text-white font-bold mb-3 text-sm sm:text-base">Paso Obligatorio: Envía tu captura</h3>
+                    <p className="text-xs text-gray-400 mb-5 leading-relaxed">
+                      Para validar tu operación <strong className="text-white">{formData.operacion}</strong> rápidamente, envíanos el comprobante por WhatsApp.
+                    </p>
+
+                    {/* VISTA CELULAR: Botón directo */}
+                    <div className="block sm:hidden">
+                      <a 
+                        href={linkWhatsApp} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2 bg-[#25D366] text-black font-bold py-3.5 rounded-xl hover:bg-[#20b957] transition-colors shadow-lg active:scale-95"
+                      >
+                        <MessageCircle size={20} />
+                        Enviar captura por WhatsApp
+                      </a>
                     </div>
-                    <div className="grid grid-cols-2 gap-4 border-t border-white/5 pt-4">
-                      <div>
-                        <p className="text-gray-500 text-[10px] uppercase font-bold tracking-widest">DNI</p>
-                        <p className="text-[#D4AF37] font-black text-lg">{formData.dni}</p>
+
+                    {/* VISTA PC: Código QR */}
+                    <div className="hidden sm:flex flex-col items-center justify-center gap-3">
+                      <div className="bg-white p-3 rounded-2xl shadow-lg">
+                        <img src={qrWhatsApp} alt="QR WhatsApp" className="w-32 h-32" />
                       </div>
-                      <div>
-                        <p className="text-gray-500 text-[10px] uppercase font-bold tracking-widest">N° Yape</p>
-                        <p className="text-white font-bold text-lg">{formData.operacion}</p>
-                      </div>
+                      <p className="text-[11px] text-gray-400 flex items-center gap-2 mt-2">
+                        <Smartphone size={14} className="text-[#D4AF37]" />
+                        Escanea el código con la cámara de tu celular
+                      </p>
                     </div>
                   </div>
 
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-5 flex items-start gap-4">
-                    <AlertTriangle className="text-red-500 shrink-0 mt-1" size={24} />
-                    <div className="space-y-2">
-                      <h4 className="text-red-500 font-black text-sm uppercase tracking-wider">¡Aviso Importante!</h4>
-                      <p className="text-xs text-gray-300 leading-relaxed">
-                        Según nuestros términos legales, si resultas ganador el premio <strong className="text-white">solo se entregará al titular del DNI: {formData.dni}</strong>. Si usas datos falsos, perderás el premio automáticamente.
+                  {/* ADVERTENCIA PARA EVITAR ABANDONO */}
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-4 flex items-start gap-4">
+                    <AlertTriangle className="text-red-500 shrink-0 mt-0.5" size={20} />
+                    <div className="space-y-1">
+                      <h4 className="text-red-500 font-bold text-xs uppercase tracking-wider">Muy Importante</h4>
+                      <p className="text-[11px] sm:text-xs text-gray-300 leading-relaxed">
+                        Después de enviar la foto, <strong className="text-white">DEBES presionar el botón de abajo</strong> ("Ya envié mi captura") para registrar tu orden. Si no lo haces, no recibirás tus tickets.
                       </p>
                     </div>
                   </div>
@@ -346,9 +368,9 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
                   
                   <div className="bg-[#111111] border border-white/10 rounded-2xl p-6 space-y-4 w-full relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-1 h-full bg-[#D4AF37]"></div>
-                    <p className="text-gray-300 text-sm leading-relaxed text-left">Hemos recibido los datos. El administrador está <span className="text-[#D4AF37] font-bold">verificando el pago Yape</span> (Ref: <b>{formData.operacion.slice(-4)}</b>).</p>
+                    <p className="text-gray-300 text-sm leading-relaxed text-left">Orden generada correctamente. Nuestro equipo está <span className="text-[#D4AF37] font-bold">verificando la captura de pago</span> enviada.</p>
                     <div className="w-full h-px bg-white/5"></div>
-                    <p className="text-gray-400 text-xs text-left leading-relaxed">Una vez aprobado, tus <b>tickets oficiales</b> serán enviados a:<br/><span className="text-white font-bold block mt-1">{formData.correo}</span></p>
+                    <p className="text-gray-400 text-xs text-left leading-relaxed">Una vez aprobada la orden <b>#{formData.operacion.slice(-4)}</b>, tus tickets oficiales serán enviados a:<br/><span className="text-white font-bold block mt-1">{formData.correo}</span></p>
                   </div>
                 </motion.div>
               )}
@@ -373,14 +395,14 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
               )}
               {paso === 2 && (
                 <button onClick={validarYConfirmar} className="w-full bg-[#D4AF37] text-black font-black uppercase tracking-widest py-4 rounded-xl text-sm hover:scale-[0.98] transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)]">
-                  Verificar Pago
+                  Confirmar Pago
                 </button>
               )}
               {paso === 3 && (
-                <button onClick={ejecutarCompraFinal} disabled={procesando} className="w-full bg-[#D4AF37] text-black font-black uppercase tracking-widest py-4 rounded-xl text-sm hover:scale-[0.98] transition-all disabled:opacity-70 flex justify-center items-center gap-2">
+                <button onClick={ejecutarCompraFinal} disabled={procesando} className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-black uppercase tracking-widest py-4 rounded-xl text-sm hover:scale-[0.98] transition-all disabled:opacity-70 flex justify-center items-center gap-2">
                   {procesando ? (
                     <><div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin"></div> Procesando...</>
-                  ) : <><CheckCircle2 size={18}/> Sí, todo es correcto</>}
+                  ) : <><CheckCircle2 size={18}/> Ya envié mi captura</>}
                 </button>
               )}
               {paso === 4 && (
