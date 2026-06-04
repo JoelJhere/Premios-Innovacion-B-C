@@ -36,10 +36,23 @@ export default function PrizeCard({ premio, onComprar }) {
         </div>
       </div>
 
-      {/* CONTENIDO: Padding reducido estratégicamente en 'lg' para dar más espacio horizontal */}
       <div className="p-3 sm:p-5 lg:p-4 xl:p-5 flex flex-col flex-grow">
-        <h3 className="text-sm sm:text-lg lg:text-base xl:text-lg font-bold text-white mb-1 sm:mb-2 group-hover:text-[#D4AF37] transition-colors line-clamp-2 sm:line-clamp-1 leading-tight">{premio.nombre}</h3>
-        <p className="text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow line-clamp-2 leading-snug">{premio.descripcion}</p>
+        
+        {/* Título con Tooltip nativo */}
+        <h3 
+          title={premio.nombre} 
+          className="text-sm sm:text-lg lg:text-base xl:text-lg font-bold text-white mb-1 sm:mb-2 group-hover:text-[#D4AF37] transition-colors line-clamp-2 sm:line-clamp-1 leading-tight cursor-help"
+        >
+          {premio.nombre}
+        </h3>
+        
+        {/* Descripción con Tooltip nativo */}
+        <p 
+          title={premio.descripcion} 
+          className="text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow line-clamp-2 leading-snug cursor-help"
+        >
+          {premio.descripcion}
+        </p>
 
         {/* BLOQUE DE FECHAS: Protegido contra saltos de línea */}
         <div className="flex flex-col gap-1.5 sm:gap-2 mb-3 sm:mb-5 p-2 sm:p-3.5 lg:p-2.5 xl:p-3.5 bg-white/5 rounded-lg sm:rounded-xl border border-white/10">
@@ -83,7 +96,7 @@ export default function PrizeCard({ premio, onComprar }) {
           </div>
         </div>
 
-        {/* 👇 BOTÓN INTELIGENTE: Cambia su diseño y estado si las ventas cerraron */}
+        {/* 👇 BOTÓN INTELIGENTE */}
         <button 
           onClick={() => onComprar(premio)}
           disabled={ventasCerradas}
@@ -95,7 +108,8 @@ export default function PrizeCard({ premio, onComprar }) {
         >
           {ventasCerradas ? 'Ventas Cerradas' : 'Comprar'}
         </button>
-      </div>
-    </div>
+
+      </div> 
+    </div> 
   );
 }
