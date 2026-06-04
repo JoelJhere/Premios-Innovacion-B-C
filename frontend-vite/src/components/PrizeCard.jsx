@@ -1,20 +1,18 @@
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar, Clock, ChevronDownCircle } from 'lucide-react';
 
 export default function PrizeCard({ premio, onComprar }) {
   const handleImageError = (e) => {
     e.target.src = '/placeholder-premio.png'; 
   };
 
-  // 👇 LÓGICA DE TIEMPO: Calculamos si las ventas ya cerraron
   const ahora = new Date();
   const fechaCierre = new Date(premio.eventoCierre);
-  // Validamos que exista una fecha de cierre, y si ya fue superada
   const ventasCerradas = premio.eventoCierre ? (ahora > fechaCierre) : false;
 
   return (
-    <div className="bg-[#111111] border border-[#D4AF37]/20 rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl group flex flex-col h-full transition-transform duration-300 hover:-translate-y-2">
+    <div className="bg-[#111111] border border-[#D4AF37]/20 rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl group flex flex-col h-full transition-all duration-300 hover:-translate-y-2">
       
-      {/* IMAGEN: Altura controlada para evitar que se alargue de más */}
+      {/* IMAGEN */}
       <div className="relative h-36 sm:h-48 lg:h-40 xl:h-48 w-full shrink-0 overflow-hidden bg-[#1a1a1a]">
         <img 
           src={premio.imagen} 
@@ -23,7 +21,6 @@ export default function PrizeCard({ premio, onComprar }) {
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
         />
 
-        {/* 👇 NUEVA ETIQUETA REFERENCIAL 👇 */}
         {premio.isReferential && (
           <div className="absolute bottom-0 left-0 w-full bg-black/60 backdrop-blur-sm py-1 text-center border-t border-white/10 z-10">
             <span className="text-[9px] text-gray-300 font-medium uppercase tracking-widest">* Imagen Referencial</span>
@@ -36,25 +33,27 @@ export default function PrizeCard({ premio, onComprar }) {
         </div>
       </div>
 
+      {/* CONTENIDO PRINCIPAL */}
       <div className="p-3 sm:p-5 lg:p-4 xl:p-5 flex flex-col flex-grow">
         
-        {/* Título con Tooltip nativo */}
-        <h3 
-          title={premio.nombre} 
-          className="text-sm sm:text-lg lg:text-base xl:text-lg font-bold text-white mb-1 sm:mb-2 group-hover:text-[#D4AF37] transition-colors line-clamp-2 sm:line-clamp-1 leading-tight cursor-help"
-        >
-          {premio.nombre}
-        </h3>
+        {/* 👇 TÍTULO EXPANDIBLE CON ICONO ANIMADO 👇 */}
+        <div className="flex items-start gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+          {/* El icono gira 180 grados al pasar el mouse por la tarjeta */}
+          <ChevronDownCircle 
+            size={16} 
+            className="text-gray-400 group-hover:text-[#D4AF37] shrink-0 mt-0.5 sm:mt-1 transition-transform duration-300 group-hover:rotate-180" 
+          />
+          {/* El texto quita su límite de líneas al pasar el mouse */}
+          <h3 className="text-sm sm:text-lg lg:text-base xl:text-lg font-bold text-white group-hover:text-[#D4AF37] transition-all duration-300 line-clamp-2 group-hover:line-clamp-none leading-tight">
+            {premio.nombre}
+          </h3>
+        </div>
         
-        {/* Descripción con Tooltip nativo */}
-        <p 
-          title={premio.descripcion} 
-          className="text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow line-clamp-2 leading-snug cursor-help"
-        >
+        <p className="text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow line-clamp-2 group-hover:line-clamp-none transition-all duration-300 leading-snug">
           {premio.descripcion}
         </p>
 
-        {/* BLOQUE DE FECHAS: Protegido contra saltos de línea */}
+        {/* BLOQUE DE FECHAS */}
         <div className="flex flex-col gap-1.5 sm:gap-2 mb-3 sm:mb-5 p-2 sm:p-3.5 lg:p-2.5 xl:p-3.5 bg-white/5 rounded-lg sm:rounded-xl border border-white/10">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[9px] sm:text-xs lg:text-[10px] xl:text-xs text-gray-400 flex items-center gap-1 shrink-0">
@@ -96,7 +95,7 @@ export default function PrizeCard({ premio, onComprar }) {
           </div>
         </div>
 
-        {/* 👇 BOTÓN INTELIGENTE */}
+        {/* BOTÓN INTELIGENTE */}
         <button 
           onClick={() => onComprar(premio)}
           disabled={ventasCerradas}
