@@ -179,7 +179,7 @@ export default function Nosotros() {
       <span className="text-gray-400 font-bold text-sm tracking-wide group-hover:text-white transition-colors">Instagram</span>
     </a>
 
-    <a href="https://www.tiktok.com/@premios_bc" target="_blank" rel="noopener noreferrer"
+    <a href="https://www.tiktok.com/@premios_bc1?_r=1&_t=ZS-96vnJ8OYVmx" target="_blank" rel="noopener noreferrer"
       className="flex flex-col items-center gap-3 group"
       style={{ willChange: 'transform', transform: 'translateZ(0)' }}  // ← fix
     >

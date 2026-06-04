@@ -153,7 +153,7 @@ export default function Premios() {
                     <a href="https://www.instagram.com/premios_bc" target="_blank" rel="noopener noreferrer" className="bg-[#E1306C]/20 hover:bg-gradient-to-tr hover:from-[#F56040] hover:to-[#833AB4] text-[#E1306C] hover:text-white p-2 rounded-lg transition-all" title="Instagram">
                       <InstagramIcon size={18} />
                     </a>
-                    <a href="https://www.tiktok.com/@premios_bc" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white text-white hover:text-black p-2 rounded-lg transition-all" title="TikTok">
+                    <a href="https://www.tiktok.com/@premios_bc1?_r=1&_t=ZS-96vnJ8OYVmx" target="_blank" rel="noopener noreferrer" className="bg-white/10 hover:bg-white text-white hover:text-black p-2 rounded-lg transition-all" title="TikTok">
                       <TikTokIcon size={18} />
                     </a>
                   </div>

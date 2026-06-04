@@ -112,7 +112,7 @@ export default function Footer() {
             <a href="https://www.instagram.com/premios_bc" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-[#E1306C] transition-transform hover:scale-110">
               <InstagramIcon size={22} />
             </a>
-            <a href="https://www.tiktok.com/@premios_bc" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-white transition-transform hover:scale-110">
+            <a href="https://www.tiktok.com/@premios_bc1?_r=1&_t=ZS-96vnJ8OYVmx" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-white transition-transform hover:scale-110">
               <TikTokIcon size={22} />
             </a>
           </div>
