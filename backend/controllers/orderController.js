@@ -7,11 +7,14 @@ const prisma = new PrismaClient();
 // CONFIGURACIÓN DE NODEMAILER
 // ─────────────────────────────────────────────────────────────────────────────
 const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com', 
+    port: 587,              
+    secure: false,           
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    }
+    },
+    family: 4	
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -89,7 +92,7 @@ const sendAdminWhatsAppNotification = async (order, customer, event) => {
     const GREEN_API_ID    = (process.env.GREEN_API_ID_INSTANCE || '').trim();
     const GREEN_API_TOKEN = (process.env.GREEN_API_TOKEN_INSTANCE || '').trim();
     const ADMIN_PHONE     = (process.env.ADMIN_PHONE || '').trim();
-    const PANEL_URL       = (process.env.PANEL_URL || 'http://localhost:5173/dashboard').trim();
+    const PANEL_URL       = (process.env.PANEL_URL || 'http://premiosinnovacion.com/dashboard').trim();
 
     if (!GREEN_API_ID || !GREEN_API_TOKEN || !ADMIN_PHONE) return;
 

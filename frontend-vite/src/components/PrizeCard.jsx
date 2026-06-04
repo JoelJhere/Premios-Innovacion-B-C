@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import { Calendar, Clock, ChevronDownCircle } from 'lucide-react';
 
 export default function PrizeCard({ premio, onComprar }) {
+  // 👇 Estado para controlar el toque en celulares
+  const [isExpanded, setIsExpanded] = useState(false);
+
   const handleImageError = (e) => {
     e.target.src = '/placeholder-premio.png'; 
   };
@@ -36,20 +40,33 @@ export default function PrizeCard({ premio, onComprar }) {
       {/* CONTENIDO PRINCIPAL */}
       <div className="p-3 sm:p-5 lg:p-4 xl:p-5 flex flex-col flex-grow">
         
-        {/* 👇 TÍTULO EXPANDIBLE CON ICONO ANIMADO 👇 */}
-        <div className="flex items-start gap-1.5 sm:gap-2 mb-1 sm:mb-2">
-          {/* El icono gira 180 grados al pasar el mouse por la tarjeta */}
+        {/* 👇 TÍTULO Y FLECHA (AHORA ES CLICKEABLE PARA CELULARES) 👇 */}
+        <div 
+          className="flex items-start gap-1.5 sm:gap-2 mb-1 sm:mb-2 cursor-pointer"
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
           <ChevronDownCircle 
             size={16} 
-            className="text-gray-400 group-hover:text-[#D4AF37] shrink-0 mt-0.5 sm:mt-1 transition-transform duration-300 group-hover:rotate-180" 
+            className={`shrink-0 mt-0.5 sm:mt-1 transition-transform duration-300 ${
+              isExpanded 
+                ? 'rotate-180 text-[#D4AF37]' 
+                : 'text-gray-400 group-hover:rotate-180 group-hover:text-[#D4AF37]'
+            }`} 
           />
-          {/* El texto quita su límite de líneas al pasar el mouse */}
-          <h3 className="text-sm sm:text-lg lg:text-base xl:text-lg font-bold text-white group-hover:text-[#D4AF37] transition-all duration-300 line-clamp-2 group-hover:line-clamp-none leading-tight">
+          <h3 className={`text-sm sm:text-lg lg:text-base xl:text-lg font-bold transition-all duration-300 leading-tight ${
+            isExpanded 
+              ? 'line-clamp-none text-[#D4AF37]' 
+              : 'line-clamp-2 sm:line-clamp-1 text-white group-hover:line-clamp-none group-hover:text-[#D4AF37]'
+          }`}>
             {premio.nombre}
           </h3>
         </div>
         
-        <p className="text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow line-clamp-2 group-hover:line-clamp-none transition-all duration-300 leading-snug">
+        <p className={`text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow transition-all duration-300 leading-snug ${
+          isExpanded 
+            ? 'line-clamp-none' 
+            : 'line-clamp-2 group-hover:line-clamp-none'
+        }`}>
           {premio.descripcion}
         </p>
 
