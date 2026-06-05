@@ -3,11 +3,6 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const prisma = new PrismaClient();
 
-const { PrismaClient } = require('@prisma/client');
-const crypto = require('crypto');
-const nodemailer = require('nodemailer');
-const prisma = new PrismaClient();
-
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURACIÓN DE NODEMAILER (BREVO)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -105,10 +100,6 @@ const sendApprovalEmail = async (order, customer, event, tickets) => {
         console.error("❌ [Correo] Error al enviar los tickets:", error);
     }
 };
-
-// ... (El resto de las funciones `sendAdminWhatsAppNotification`, `processPurchase`, `getOrders`, y `updateOrderStatus` permanecen igual, tu código de prisma está excelente) ...
-
-module.exports = { processPurchase, getOrders, updateOrderStatus };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FUNCIÓN AUXILIAR: Notificación de WhatsApp
