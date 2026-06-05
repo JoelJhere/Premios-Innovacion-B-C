@@ -8,8 +8,8 @@ const prisma = new PrismaClient();
 // ─────────────────────────────────────────────────────────────────────────────
 const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com', 
-    port: 587,              
-    secure: false,           
+    port: 465,              
+    secure: true,           
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
@@ -22,6 +22,16 @@ const transporter = nodemailer.createTransport({
 // ─────────────────────────────────────────────────────────────────────────────
 const sendApprovalEmail = async (order, customer, event, tickets) => {
     if (!customer.email) return; 
+
+    // 👇 1. Formateamos la fecha del sorteo dinámicamente en formato Perú
+    const fechaSorteoFormateada = new Date(event.drawDate).toLocaleString('es-PE', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric',
+        hour: '2-digit', 
+        minute: '2-digit', 
+        hour12: true 
+    });
 
     try {
         let ticketsHtml = tickets.map((t, index) => `
@@ -62,13 +72,15 @@ const sendApprovalEmail = async (order, customer, event, tickets) => {
                     </div>
                     <div style="padding: 30px 20px;">
                         <p style="font-size: 16px; color: #cccccc;">Hola <strong style="color: #ffffff;">${customer.fullName}</strong>,</p>
-                        <p style="font-size: 15px; color: #aaaaaa; line-height: 1.6;">Hemos validado tu pago por Yape (N° Operación: ${order.yapeTxId}) exitosamente. A continuación, te entregamos tus comprobantes digitales oficiales para participar en el sorteo <strong>${event.name}</strong>.</p>
+                        <p style="font-size: 15px; color: #aaaaaa; line-height: 1.6;">Hemos validado tu pago por Yape/Plin (N° Operación: ${order.yapeTxId}) exitosamente. A continuación, te entregamos tus comprobantes digitales oficiales para participar en el sorteo <strong>${event.name}</strong>.</p>
                         <div style="margin: 40px 0;">
                             ${ticketsHtml}
                         </div>
                         <div style="background-color: rgba(212, 175, 55, 0.1); padding: 20px; border-left: 4px solid #d4af37; border-radius: 0 8px 8px 0; margin-top: 30px;">
                             <p style="margin: 0 0 10px 0; font-size: 14px; color: #ffffff;"><strong>📺 Transmisión en Vivo:</strong></p>
-                            <p style="margin: 0 0 15px 0; font-size: 14px; color: #aaaaaa;">15 de Noviembre, 8:00 PM vía Facebook Live / TikTok.</p>
+                            
+                            <p style="margin: 0 0 15px 0; font-size: 14px; color: #aaaaaa; text-transform: capitalize;">${fechaSorteoFormateada} vía Facebook Live / TikTok.</p>
+                            
                             <p style="margin: 0; font-size: 13px; color: #aaaaaa; border-top: 1px solid rgba(212,175,55,0.3); padding-top: 10px;">
                                 <strong style="color: #d4af37;">⚠️ Importante:</strong> Guarda este correo. El código QR será requerido para validar tu identidad al momento de entregarte el premio si resultas ganador.
                             </p>
