@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { Calendar, Clock, ChevronDownCircle } from 'lucide-react';
 
-export default function PrizeCard({ premio, onComprar }) {
+export default function PrizeCard({ premio, textoBoton, onBotonClick }) {
   // 👇 Estado para controlar el toque en celulares
   const [isExpanded, setIsExpanded] = useState(false);
 
   const handleImageError = (e) => {
     e.target.src = '/placeholder-premio.png'; 
   };
-
-  const ahora = new Date();
-  const fechaCierre = new Date(premio.eventoCierre);
-  const ventasCerradas = premio.eventoCierre ? (ahora > fechaCierre) : false;
 
   return (
     <div className="bg-[#111111] border border-[#D4AF37]/20 rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl group flex flex-col h-full transition-all duration-300 hover:-translate-y-2">
@@ -40,7 +36,7 @@ export default function PrizeCard({ premio, onComprar }) {
       {/* CONTENIDO PRINCIPAL */}
       <div className="p-3 sm:p-5 lg:p-4 xl:p-5 flex flex-col flex-grow">
         
-        {/* 👇 TÍTULO Y FLECHA (AHORA ES CLICKEABLE PARA CELULARES) 👇 */}
+        {/* TÍTULO Y FLECHA CLICKEABLE */}
         <div 
           className="flex items-start gap-1.5 sm:gap-2 mb-1 sm:mb-2 cursor-pointer"
           onClick={() => setIsExpanded(!isExpanded)}
@@ -62,11 +58,14 @@ export default function PrizeCard({ premio, onComprar }) {
           </h3>
         </div>
         
-        <p className={`text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow transition-all duration-300 leading-snug ${
-          isExpanded 
-            ? 'line-clamp-none' 
-            : 'line-clamp-2 group-hover:line-clamp-none'
-        }`}>
+        <p 
+          onClick={() => setIsExpanded(!isExpanded)}
+          className={`text-gray-400 text-[10px] sm:text-xs lg:text-[11px] xl:text-sm mb-3 sm:mb-5 flex-grow cursor-pointer transition-all duration-300 leading-snug ${
+            isExpanded 
+              ? 'line-clamp-none' 
+              : 'line-clamp-2 group-hover:line-clamp-none'
+          }`}
+        >
           {premio.descripcion}
         </p>
 
@@ -99,31 +98,28 @@ export default function PrizeCard({ premio, onComprar }) {
           </div>
         </div>
 
-        {/* PRECIO Y BOTÓN */}
-        <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-start xl:items-center justify-between mb-3 sm:mb-6 lg:mb-4 xl:mb-6 gap-2 sm:gap-0">
-          <div className="flex flex-row sm:flex-col lg:flex-row xl:flex-col items-center sm:items-start lg:items-center xl:items-start gap-2 sm:gap-0 w-full sm:w-auto lg:w-full xl:w-auto justify-between">
-            <span className="text-[9px] sm:text-[10px] text-gray-400 uppercase font-bold tracking-widest">Ticket</span>
-            <span className="text-base sm:text-xl lg:text-lg xl:text-xl font-black text-white">S/ {premio.precioTicket}</span>
+        {/* PRECIO DEL TICKET */}
+          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-start xl:items-center justify-between gap-2 sm:gap-0 mt-auto">
+            <div className="flex flex-row sm:flex-col lg:flex-row xl:flex-col items-center sm:items-start lg:items-center xl:items-start gap-2 sm:gap-0 w-full sm:w-auto lg:w-full xl:w-auto justify-between">
+              <span className="text-[9px] sm:text-[10px] text-gray-400 uppercase font-bold tracking-widest">Valor del Ticket</span>
+              <span className="text-base sm:text-xl lg:text-lg xl:text-xl font-black text-white">S/ {premio.precioTicket}</span>
+            </div>
+            <div className="hidden sm:block text-right">
+               <span className="text-[8px] sm:text-[10px] lg:text-[9px] xl:text-[10px] font-black uppercase border border-[#D4AF37]/30 px-2 py-1 sm:px-3 sm:py-1.5 lg:px-2 lg:py-1 xl:px-3 xl:py-1.5 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] tracking-wider">
+                 Virtual
+               </span>
+            </div>
           </div>
-          <div className="hidden sm:block text-right">
-             <span className="text-[8px] sm:text-[10px] lg:text-[9px] xl:text-[10px] font-black uppercase border border-[#D4AF37]/30 px-2 py-1 sm:px-3 sm:py-1.5 lg:px-2 lg:py-1 xl:px-3 xl:py-1.5 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] tracking-wider">
-               Virtual
-             </span>
-          </div>
-        </div>
 
-        {/* BOTÓN INTELIGENTE */}
-        <button 
-          onClick={() => onComprar(premio)}
-          disabled={ventasCerradas}
-          className={`w-full shrink-0 font-extrabold py-2.5 sm:py-3.5 lg:py-2.5 xl:py-3.5 rounded-lg sm:rounded-xl transition-all uppercase tracking-wider text-[11px] sm:text-sm lg:text-xs xl:text-sm ${
-            ventasCerradas
-              ? 'bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700'
-              : 'bg-[#D4AF37] text-black hover:bg-[#B8860B] hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] active:scale-95'
-          }`}
-        >
-          {ventasCerradas ? 'Ventas Cerradas' : 'Comprar'}
-        </button>
+          {/* 👇 2. BOTÓN CONDICIONAL (Solo aparece en el Home) 👇 */}
+          {textoBoton && onBotonClick && (
+            <button 
+              onClick={onBotonClick}
+              className="w-full mt-3 sm:mt-4 shrink-0 font-extrabold py-2.5 sm:py-3.5 rounded-lg sm:rounded-xl transition-all uppercase tracking-wider text-[11px] sm:text-sm bg-[#D4AF37] text-black hover:bg-[#B8860B] hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] active:scale-95"
+            >
+              {textoBoton}
+            </button>
+          )}
 
       </div> 
     </div> 

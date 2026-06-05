@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Calendar, Gift, Clock, AlertCircle } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Calendar, Gift, Clock, AlertCircle, Ticket } from 'lucide-react';
 import PaymentModal from '../components/PaymentModal';
 import PrizeCard from '../components/PrizeCard';
 import { API_URL } from '../config/api';
 
-// ── ÍCONOS NATIVOS SVG (A prueba de errores de versión) ──
+// ── ÍCONOS NATIVOS SVG ──
 const FacebookIcon = ({ size = 24, className = "" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -26,12 +27,20 @@ const TikTokIcon = ({ size = 24, className = "" }) => (
 );
 
 export default function Premios() {
+  const location = useLocation();
   const [eventos, setEventos] = useState([]);
-  const [filtroActivo, setFiltroActivo] = useState('todos');
-  const [cargando, setCargando] = useState(true);
+  const [filtroActivo, setFiltroActivo] = useState(location.state?.eventoSeleccionado || 'todos');  const [cargando, setCargando] = useState(true);
   const [premioSeleccionado, setPremioSeleccionado] = useState(null);
 
   useEffect(() => {
+    if (location.state?.eventoSeleccionado) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFiltroActivo(location.state.eventoSeleccionado);
+    }
+  }, [location.state]);
+
+  useEffect(() => {
+
     const fetchEventos = async () => {
       try {
         const res = await fetch(`${API_URL}/eventos`);
@@ -39,11 +48,8 @@ export default function Premios() {
         const data = await res.json(); 
         
         if (Array.isArray(data)) {
-          // 1. Filtramos solo los activos
           const eventosActivos = data.filter(evt => evt.isActive);
-          // 2. ORDENAMOS: El evento que cierra más pronto aparece primero
           const eventosOrdenados = eventosActivos.sort((a, b) => new Date(a.salesEndDate) - new Date(b.salesEndDate));
-          
           setEventos(eventosOrdenados);
         }
       } catch (error) {
@@ -83,16 +89,57 @@ export default function Premios() {
   const productosVisibles = obtenerProductosFiltrados();  
   const eventoActivo = eventos.find(e => e.id === filtroActivo);
 
+  // 👇 LÓGICA DEL NUEVO BOTÓN ESTRATÉGICO 👇
+  const eventoDestino = eventoActivo || eventos[0];
+  const ventasCerradas = eventoDestino ? new Date() > new Date(eventoDestino.salesEndDate) : false;
+
+  const handleComprarTickets = () => {
+    if (!eventoDestino || ventasCerradas) return;
+    
+    // Le pasamos al PaymentModal un "premio falso" que representa la entrada a todo el evento
+    setPremioSeleccionado({
+      eventoId: eventoDestino.id,
+      precioTicket: eventoDestino.ticketPrice,
+      nombre: `🎟️ Tickets Oficiales: ${eventoDestino.name}`
+    });
+  };
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white pt-28 lg:pt-32 pb-12 px-4 md:px-8 overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         
-        {/* CABECERA */}
+        {/* CABECERA (REDISEÑADA PARA ACOMODAR EL BOTÓN) */}
         <div className="mb-8 opacity-0 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-          <h1 className="text-4xl md:text-5xl font-black text-white mb-3 text-center md:text-left">
-            Catálogo de <span className="text-[#D4AF37] drop-shadow-[0_0_15px_rgba(212,175,55,0.4)]">Premios</span>
-          </h1>
-          <p className="text-gray-400 text-center md:text-left text-sm md:text-base">Filtra tu búsqueda por evento de sorteo (Ordenados por fecha de cierre):</p>
+          
+          <div className="flex flex-col lg:flex-row justify-between items-center lg:items-end gap-6 mb-6">
+            <div className="text-center lg:text-left w-full lg:w-auto">
+              <h1 className="text-4xl md:text-5xl font-black text-white mb-3">
+                Catálogo de <span className="text-[#D4AF37] drop-shadow-[0_0_15px_rgba(212,175,55,0.4)]">Premios</span>
+              </h1>
+              <p className="text-gray-400 text-sm md:text-base">Filtra tu búsqueda por evento de sorteo (Ordenados por fecha de cierre):</p>
+            </div>
+            
+            {/* 👇 NUEVO BOTÓN ESTRATÉGICO (ARRIBA A LA DERECHA) 👇 */}
+            {eventoDestino && (
+              <div className="w-full lg:w-auto shrink-0 flex flex-col items-center lg:items-end">
+                <button 
+                  onClick={handleComprarTickets}
+                  disabled={ventasCerradas}
+                  className={`w-full lg:w-auto font-black uppercase tracking-widest px-8 py-4 lg:py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 ${
+                    ventasCerradas
+                      ? 'bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700'
+                      : 'bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black hover:scale-[1.02] shadow-[0_0_30px_rgba(212,175,55,0.4)]'
+                  }`}
+                >
+                  <Ticket size={22} className={ventasCerradas ? "opacity-50" : ""} />
+                  {ventasCerradas ? 'Ventas Cerradas' : 'Comprar Tickets Aquí'}
+                </button>
+                <span className="text-[10px] sm:text-xs text-gray-400 mt-2 tracking-wider text-center lg:text-right">
+                  Participas por todos los premios de:<br className="block sm:hidden" /> <strong className="text-[#D4AF37] uppercase">{eventoDestino.name}</strong>
+                </span>
+              </div>
+            )}
+          </div>
           
           {/* BOTONES DE FILTRO */}
           <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-6">
@@ -192,10 +239,7 @@ export default function Premios() {
               className="opacity-0 animate-fade-in-up"
               style={{ animationDelay: `${0.2 + (index * 0.1)}s` }}
             >
-              <PrizeCard 
-                premio={premio} 
-                onComprar={() => setPremioSeleccionado(premio)} 
-              />
+              <PrizeCard premio={premio} />
             </div>
           ))}
         </div>

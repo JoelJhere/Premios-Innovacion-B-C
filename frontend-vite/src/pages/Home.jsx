@@ -1,20 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation } from 'swiper/modules';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { API_URL } from '../config/api';
-
 import PrizeCard from '../components/PrizeCard';
-import PaymentModal from '../components/PaymentModal'; 
 
 import 'swiper/css';
 import 'swiper/css/navigation';
 
 export default function Home() {
-  const [premioSeleccionado, setPremioSeleccionado] = useState(null);
   const [destacados, setDestacados] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchDestacados = async () => {
@@ -31,6 +29,12 @@ export default function Home() {
     };
     fetchDestacados();
   }, []);
+
+
+  // 👇 3. Lógica para viajar a premios con el filtro
+  const handleParticipar = (eventoId) => {
+    navigate('/premios', { state: { eventoSeleccionado: eventoId } });
+  };
 
   const heroImages = ['/fondo1.png', '/Fondo2.png', '/Fondo3.png', '/Fondo4.png'];
 
@@ -153,16 +157,18 @@ export default function Home() {
               };
 
               return (
-                <PrizeCard key={premioFormateado.id} premio={premioFormateado} onComprar={() => setPremioSeleccionado(premioFormateado)} />
+                <PrizeCard 
+                  key={premioFormateado.id} 
+                  premio={premioFormateado} 
+                  textoBoton="Participa Ya" // 👇 4. Le pasamos el texto
+                  onBotonClick={() => handleParticipar(premioFormateado.eventoId)} // 👇 5. Le pasamos el viaje
+                />
               );
             })}
           </div>
         )}
       </section>
 
-      {premioSeleccionado && (
-        <PaymentModal isOpen={!!premioSeleccionado} onClose={() => setPremioSeleccionado(null)} premio={premioSeleccionado} />
-      )}
     </div>
   );
 }
