@@ -160,7 +160,7 @@ export default function Home() {
                 <PrizeCard 
                   key={premioFormateado.id} 
                   premio={premioFormateado} 
-                  textoBoton="Participa Ya" // 👇 4. Le pasamos el texto
+                  textoBoton="Ir al Sorteo" // 👇 4. Le pasamos el texto
                   onBotonClick={() => handleParticipar(premioFormateado.eventoId)} // 👇 5. Le pasamos el viaje
                 />
               );

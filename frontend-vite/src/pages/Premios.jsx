@@ -90,17 +90,16 @@ export default function Premios() {
   const eventoActivo = eventos.find(e => e.id === filtroActivo);
 
   // 👇 LÓGICA DEL NUEVO BOTÓN ESTRATÉGICO 👇
-  const eventoDestino = eventoActivo || eventos[0];
-  const ventasCerradas = eventoDestino ? new Date() > new Date(eventoDestino.salesEndDate) : false;
+  const ventasCerradas = eventoActivo ? new Date() > new Date(eventoActivo.salesEndDate) : false;
 
   const handleComprarTickets = () => {
-    if (!eventoDestino || ventasCerradas) return;
+    if (!eventoActivo || ventasCerradas) return;
     
     // Le pasamos al PaymentModal un "premio falso" que representa la entrada a todo el evento
     setPremioSeleccionado({
-      eventoId: eventoDestino.id,
-      precioTicket: eventoDestino.ticketPrice,
-      nombre: `🎟️ Tickets Oficiales: ${eventoDestino.name}`
+      eventoId: eventoActivo.id,
+      precioTicket: eventoActivo.ticketPrice,
+      nombre: `🎟️ Tickets Oficiales: ${eventoActivo.name}`
     });
   };
 
@@ -119,9 +118,9 @@ export default function Premios() {
               <p className="text-gray-400 text-sm md:text-base">Filtra tu búsqueda por evento de sorteo (Ordenados por fecha de cierre):</p>
             </div>
             
-            {/* 👇 NUEVO BOTÓN ESTRATÉGICO (ARRIBA A LA DERECHA) 👇 */}
-            {eventoDestino && (
-              <div className="w-full lg:w-auto shrink-0 flex flex-col items-center lg:items-end">
+            {/* 👇 NUEVO BOTÓN INTELIGENTE (SOLO APARECE SI HAY UN EVENTO SELECCIONADO) 👇 */}
+            {eventoActivo && (
+              <div className="w-full lg:w-auto shrink-0 flex flex-col items-center lg:items-end animate-fade-in-up">
                 <button 
                   onClick={handleComprarTickets}
                   disabled={ventasCerradas}
@@ -135,7 +134,7 @@ export default function Premios() {
                   {ventasCerradas ? 'Ventas Cerradas' : 'Comprar Tickets Aquí'}
                 </button>
                 <span className="text-[10px] sm:text-xs text-gray-400 mt-2 tracking-wider text-center lg:text-right">
-                  Participas por todos los premios de:<br className="block sm:hidden" /> <strong className="text-[#D4AF37] uppercase">{eventoDestino.name}</strong>
+                  Participas por todos los premios de:<br className="block sm:hidden" /> <strong className="text-[#D4AF37] uppercase">{eventoActivo.name}</strong>
                 </span>
               </div>
             )}
@@ -239,7 +238,21 @@ export default function Premios() {
               className="opacity-0 animate-fade-in-up"
               style={{ animationDelay: `${0.2 + (index * 0.1)}s` }}
             >
-              <PrizeCard premio={premio} />
+              <PrizeCard 
+                premio={premio} 
+                // 👇 Solo mostramos el botón si el usuario está en "todos"
+                textoBoton={filtroActivo === 'todos' ? 'Ir al Sorteo' : null}
+                onBotonClick={
+                  filtroActivo === 'todos' 
+                    ? () => {
+                        // 1. Filtramos el evento de este premio
+                        setFiltroActivo(premio.eventoId);
+                        // 2. Deslizamos suavemente hacia arriba para que vea el botón de compra
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      } 
+                    : null
+                }
+              />
             </div>
           ))}
         </div>
