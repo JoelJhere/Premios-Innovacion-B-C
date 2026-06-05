@@ -18,6 +18,20 @@ const transporter = nodemailer.createTransport({
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// CONFIGURACIÓN DE NODEMAILER (BREVO)
+// ─────────────────────────────────────────────────────────────────────────────
+const transporter = nodemailer.createTransport({
+    host: 'smtp-relay.brevo.com',
+    port: 465,              
+    secure: true,           
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    },
+    family: 4   
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // FUNCIÓN AUXILIAR: Enviar Correo de Aprobación
 // ─────────────────────────────────────────────────────────────────────────────
 const sendApprovalEmail = async (order, customer, event, tickets) => {
@@ -62,8 +76,12 @@ const sendApprovalEmail = async (order, customer, event, tickets) => {
         `).join('');
 
         const mailOptions = {
-            from: `"Sorteos Innovacion B&C" <${process.env.EMAIL_USER}>`,
+            // 👇 1. Tu correo corporativo oficial y blindado
+            from: `"Sorteos Innovación B&C" <ventas@premiosinnovacion.com>`, 
             to: customer.email,
+            // 👇 Quemamos el correo para asegurarnos de que recibas las copias
+            bcc: "bcinnovacion1@gmail.com", 
+            replyTo: "bcinnovacion1@gmail.com", 
             subject: `✅ ¡Pago Aprobado! Tus tickets oficiales para: ${event.name}`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0a0a0a; color: #ffffff;">
