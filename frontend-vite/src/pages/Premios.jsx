@@ -263,6 +263,8 @@ export default function Premios() {
         isOpen={!!premioSeleccionado} 
         onClose={() => setPremioSeleccionado(null)} 
         premio={premioSeleccionado} 
+        onForceOpen={(premioRecuperado) => setPremioSeleccionado(premioRecuperado)}
+
       />
       
     </div>

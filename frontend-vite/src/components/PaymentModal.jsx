@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, QrCode, Minus, Plus, Clock, AlertTriangle, FileText, CheckCircle2, ArrowLeft, Copy, Check } from 'lucide-react';
 import { API_URL } from '../config/api';
 
-export default function PaymentModal({ isOpen, onClose, premio }) {
+export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
   const [paso, setPaso] = useState(1); 
   const [cantidad, setCantidad] = useState(1);
   const [error, setError] = useState('');
@@ -15,35 +15,39 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
   const scrollContainerRef = useRef(null);
   const isMobile = typeof window !== 'undefined' ? /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) : false;
 
-  const NUMERO_YAPE = "918588556"; 
+  const NUMERO_YAPE = "918588556";
+
+  //Guardar estado de compra en localStorage para evitar pérdidas por recarga o cierre accidental
+  const guardarEstadoCompra = (nuevosDatos, nuevoPaso, nuevaCantidad) => {
+    if (!premio) return; // Solo guardamos si hay un premio seleccionado
+    const estadoAguardar = {
+      formData: nuevosDatos || formData,
+      paso: nuevoPaso || paso,
+      cantidad: nuevaCantidad || cantidad,
+      eventoId: premio.eventoId,
+      nombrePremio: premio.nombre,
+      precioTicket: premio.precioTicket,
+      timestamp: Date.now() // Guardamos la hora para que no se quede pegado por meses
+    };
+    localStorage.setItem('compraPendiente', JSON.stringify(estadoAguardar));
+  };
 
   // Guardado automático anti-recargas
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     if (name === 'nombres' && !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*$/.test(value)) return;
-    
-    // 👇 MODIFICACIÓN 1: Quitamos 'operacion' de la restricción de solo números
     if ((name === 'dni' || name === 'celular') && !/^\d*$/.test(value)) return;
-    
     if (name === 'dni' && value.length > 8) return;
     if (name === 'celular' && value.length > 9) return;
     
-    // 👇 MODIFICACIÓN 2: Convertimos la operación a mayúsculas automáticamente (Para códigos PLIN)
     const finalValue = name === 'operacion' ? value.toUpperCase() : value;
-    
     const newData = { ...formData, [name]: finalValue };
-    setFormData(newData);
-    
-    if (name !== 'operacion') {
-      localStorage.setItem('customerData', JSON.stringify({
-        fullName: newData.nombres,
-        dni: newData.dni,
-        phone: newData.celular,
-        email: newData.correo
-      }));
-    }
-  };
 
+    setFormData(newData);
+
+    guardarEstadoCompra(newData, paso, cantidad);
+  };
+  
   const soloNumeros = (e) => {
     if (!/[0-9]/.test(e.key)) e.preventDefault();
   };
@@ -86,6 +90,7 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
     }
     setError('');
     setPaso(2);
+    guardarEstadoCompra(formData, 2, cantidad);
   };
 
   const validarYConfirmar = () => {
@@ -97,6 +102,7 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
     }
     setError('');
     setPaso(3);
+    guardarEstadoCompra(formData, 3, cantidad);
   };
 
   const ejecutarCompraFinal = async () => {
@@ -121,6 +127,7 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Error al procesar la compra');
       setPaso(4);
+      localStorage.removeItem('compraPendiente');
 
     } catch (err) {
       setError(err.message);
@@ -131,39 +138,61 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
   };
 
   useEffect(() => {
-    if (error && scrollContainerRef.current) {
-      setTimeout(() => {
-        scrollContainerRef.current.scrollTo({
-          top: scrollContainerRef.current.scrollHeight,
-          behavior: 'smooth'
-        });
-      }, 100);
+    const savedDataStr = localStorage.getItem('compraPendiente');
+    if (savedDataStr && !isOpen) {
+      try {
+        const savedData = JSON.parse(savedDataStr);
+        // Si la compra pendiente tiene menos de 30 minutos (1800000 ms), forzamos abrir el modal
+        if (Date.now() - savedData.timestamp < 1800000) {
+           if (onForceOpen) {
+               // Armamos el objeto de premio falso que necesita Premios.jsx
+               const premioRestaurado = {
+                   eventoId: savedData.eventoId,
+                   precioTicket: savedData.precioTicket,
+                   nombre: savedData.nombrePremio
+               };
+               onForceOpen(premioRestaurado); // Le decimos a Premios.jsx que abra el modal con estos datos
+           }
+        } else {
+           // Si pasó más de media hora, lo borramos por seguridad
+           localStorage.removeItem('compraPendiente');
+        }
+      } catch (e) {
+          console.error("Error al leer compra pendiente", e);
+      }
     }
-  }, [error]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Solo se ejecuta una vez al montar
 
   useEffect(() => {
     if (isOpen) {
-      const savedData = localStorage.getItem('customerData');
-      if (savedData) {
-        const user = JSON.parse(savedData);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setFormData({
-          nombres: user.fullName || '',
-          dni: user.dni || '',
-          celular: user.phone || '',
-          correo: user.email || '',
-          operacion: ''
-        });
+      const savedDataStr = localStorage.getItem('compraPendiente');
+      if (savedDataStr) {
+          try {
+              const savedData = JSON.parse(savedDataStr);
+              // Solo restauramos si el evento guardado es el mismo que están intentando comprar
+              if (premio && savedData.eventoId === premio.eventoId) {
+                  // eslint-disable-next-line react-hooks/set-state-in-effect
+                  setFormData(savedData.formData);
+                  setPaso(savedData.paso);
+                  setCantidad(savedData.cantidad);
+              }
+          } catch(e) { console.error(e) }
       }
     } else {
       setTimeout(() => {
         setPaso(1);
-        const savedData = localStorage.getItem('customerData');
-        if (savedData) {
-          const user = JSON.parse(savedData);
-          setFormData({ nombres: user.fullName || '', dni: user.dni || '', celular: user.phone || '', correo: user.email || '', operacion: '' });
+        const savedDataStr = localStorage.getItem('compraPendiente');
+        if (savedDataStr) {
+             try {
+                const savedData = JSON.parse(savedDataStr);
+                // Si lo cerraron manualmente, no borramos el localStorage, pero sí limpiamos la vista por si acaso
+                setFormData(savedData.formData);
+             } catch(e) {
+              console.warn("Error al intentar leer datos al cerrar:", e);
+            }
         } else {
-          setFormData({ nombres: '', dni: '', celular: '', correo: '', operacion: '' });
+             setFormData({ nombres: '', dni: '', celular: '', correo: '', operacion: '' });
         }
         setCantidad(1);
         setError('');
@@ -172,7 +201,7 @@ export default function PaymentModal({ isOpen, onClose, premio }) {
     }
     document.body.style.overflow = isOpen ? 'hidden' : 'unset';
     return () => { document.body.style.overflow = 'unset'; }
-  }, [isOpen]);
+  }, [isOpen, premio]);
 
   if (!premio) return null;
   const totalPagar = premio.precioTicket * cantidad;
