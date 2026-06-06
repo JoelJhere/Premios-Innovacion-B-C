@@ -170,12 +170,13 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
   }, []); // Solo se ejecuta una vez al montar
 
   useEffect(() => {
+    let timerId; 
+
     if (isOpen) {
       const savedDataStr = localStorage.getItem('compraPendiente');
       if (savedDataStr) {
           try {
               const savedData = JSON.parse(savedDataStr);
-              // Solo restauramos si el evento guardado es el mismo que están intentando comprar
               if (premio && savedData.eventoId === premio.eventoId) {
                   // eslint-disable-next-line react-hooks/set-state-in-effect
                   setFormData(savedData.formData);
@@ -185,27 +186,28 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
           } catch(e) { console.error(e) }
       }
     } else {
-      setTimeout(() => {
-        setPaso(1);
+      timerId = setTimeout(() => { 
         const savedDataStr = localStorage.getItem('compraPendiente');
-        if (savedDataStr) {
-             try {
-                const savedData = JSON.parse(savedDataStr);
-                // Si lo cerraron manualmente, no borramos el localStorage, pero sí limpiamos la vista por si acaso
-                setFormData(savedData.formData);
-             } catch(e) {
-              console.warn("Error al intentar leer datos al cerrar:", e);
-            }
-        } else {
-             setFormData({ nombres: '', dni: '', celular: '', correo: '', operacion: '' });
+        
+        // 👇 MAGIA ABSOLUTA: Solo limpiamos los datos si la memoria está vacía.
+        // Si tiene datos, es porque el celular recargó y estamos rescatando la compra, 
+        // así que NO lo forzamos al Paso 1.
+        if (!savedDataStr) {
+            setPaso(1);
+            setFormData({ nombres: '', dni: '', celular: '', correo: '', operacion: '' });
+            setCantidad(1);
+            setError('');
+            setAceptaTerminos(false);
         }
-        setCantidad(1);
-        setError('');
-        setAceptaTerminos(false);
       }, 300); 
     }
+    
     document.body.style.overflow = isOpen ? 'hidden' : 'unset';
-    return () => { document.body.style.overflow = 'unset'; }
+    
+    return () => { 
+      if (timerId) clearTimeout(timerId); 
+      document.body.style.overflow = 'unset'; 
+    }
   }, [isOpen, premio]);
 
   if (!premio) return null;
