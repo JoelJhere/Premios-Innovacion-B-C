@@ -17,6 +17,11 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
 
   const NUMERO_YAPE = "918588556";
 
+  const cerrarManualmente = () => {
+    localStorage.removeItem('compraPendiente');
+    onClose();
+  };
+
   //Guardar estado de compra en localStorage para evitar pérdidas por recarga o cierre accidental
   const guardarEstadoCompra = (nuevosDatos, nuevoPaso, nuevaCantidad) => {
     if (!premio) return; // Solo guardamos si hay un premio seleccionado
@@ -224,7 +229,7 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
               </button>
             ) : null}
             
-            <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-full z-10 transition-all">
+            <button onClick={cerrarManualmente} className="absolute top-4 right-4 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-full z-10 transition-all">
               <X size={20} />
             </button>
             
@@ -415,7 +420,7 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
                 </button>
               )}
               {paso === 4 && (
-                <button onClick={onClose} className="w-full border-2 border-[#D4AF37]/30 hover:bg-[#D4AF37]/10 text-[#D4AF37] font-bold uppercase tracking-widest py-3.5 rounded-xl transition-all">
+                <button onClick={cerrarManualmente} className="w-full border-2 border-[#D4AF37]/30 hover:bg-[#D4AF37]/10 text-[#D4AF37] font-bold uppercase tracking-widest py-3.5 rounded-xl transition-all">
                   Cerrar Ventana
                 </button>
               )}
