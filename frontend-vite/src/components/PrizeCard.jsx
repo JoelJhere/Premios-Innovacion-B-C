@@ -13,12 +13,12 @@ export default function PrizeCard({ premio, textoBoton, onBotonClick }) {
     <div className="bg-[#111111] border border-[#D4AF37]/20 rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl group flex flex-col h-full transition-all duration-300 hover:-translate-y-2">
       
       {/* IMAGEN */}
-      <div className="relative h-36 sm:h-48 lg:h-40 xl:h-48 w-full shrink-0 overflow-hidden bg-[#1a1a1a]">
+      <div className="relative h-36 sm:h-48 lg:h-40 xl:h-48 w-full shrink-0 overflow-hidden bg-black">
         <img 
           src={premio.imagen} 
           alt={premio.nombre} 
           onError={handleImageError}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110" 
         />
 
         {premio.isReferential && (
