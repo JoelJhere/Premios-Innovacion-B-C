@@ -145,7 +145,15 @@ export default function Home() {
           </div>
         ) : (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 md:gap-8">            
-            {destacados.map(premio => {
+            {destacados
+              .slice()
+              .sort((a, b) => {
+                // Ordena de menor a mayor basado en el número que el dueño ponga en Prisma Studio
+                const ordenA = a.ordenDestacado || 99;
+                const ordenB = b.ordenDestacado || 99;
+                return ordenA - ordenB; 
+              })
+              .map(premio => {
               const premioFormateado = {
                 id: premio.id, name: premio.name, nombre: premio.name, description: premio.description,
                 descripcion: premio.description, imageUrl: premio.imageUrl, imagen: premio.imageUrl,
