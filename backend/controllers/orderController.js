@@ -3,6 +3,10 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const prisma = new PrismaClient();
 
+const fs = require('fs');
+const FormData = require('form-data');
+const { generarPdfTickets } = require('../utils/pdfGenerator');
+
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURACIÓN DE NODEMAILER (BREVO)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -136,6 +140,62 @@ const sendAdminWhatsAppNotification = async (order, customer, event) => {
         if (!response.ok) console.error(`❌ [WhatsApp] Error de Green API`);
     } catch (error) {
          console.error("❌ [WhatsApp] Error de conexión:", error.message);
+    }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FUNCIÓN AUXILIAR: Enviar PDF por WhatsApp al Cliente
+// ─────────────────────────────────────────────────────────────────────────────
+const sendCustomerWhatsAppPDF = async (order, customer, event, tickets) => {
+    const GREEN_API_ID = (process.env.GREEN_API_ID_INSTANCE || '').trim();
+    const GREEN_API_TOKEN = (process.env.GREEN_API_TOKEN_INSTANCE || '').trim();
+    
+    // Si no hay API o el cliente no dejó celular, no hacemos nada
+    if (!GREEN_API_ID || !GREEN_API_TOKEN || !customer.phone) return;
+
+    try {
+        // 1. Generamos el PDF físicamente en el servidor
+        const pdfPath = await generarPdfTickets(order, customer, event, tickets);
+
+        // 2. Preparamos la conexión a Green-API para enviar archivos
+        const GREEN_API_BASE = (process.env.GREEN_API_URL || 'https://7107.api.greenapi.com').trim();
+        const endpoint = `${GREEN_API_BASE}/waInstance${GREEN_API_ID}/sendFileByUpload/${GREEN_API_TOKEN}`;
+        
+        // WhatsApp requiere código de país. Asumimos Perú (+51) si no lo tiene
+        let phoneStr = customer.phone.replace(/\D/g, ''); // Quitamos espacios o guiones
+        if (phoneStr.length === 9) phoneStr = `51${phoneStr}`; 
+        const chatId = `${phoneStr}@c.us`;
+
+        // 3. El texto amigable (Caption)
+        const captionText = `¡Hola *${customer.fullName}*! 🎉\n\n` +
+            `Te saluda el equipo de Innovación B&C. Hemos validado exitosamente tu pago.\n\n` +
+            `Adjunto a este mensaje encontrarás un PDF con tus *${tickets.length} tickets oficiales* para el sorteo de *${event.name}*.\n\n` +
+            `¡Te deseamos muchísima suerte! 🍀`;
+
+        // 4. Armamos el formulario con el archivo
+        const formData = new FormData();
+        formData.append('chatId', chatId);
+        formData.append('caption', captionText);
+        formData.append('file', fs.createReadStream(pdfPath));
+
+        // 5. Enviamos la petición
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            body: formData,
+            // Importante: no setear el header 'Content-Type', FormData lo hace automático
+        });
+
+        if (response.ok) {
+            console.log(`✅ [WhatsApp] PDF enviado al cliente ${customer.phone}`);
+        } else {
+            console.error(`❌ [WhatsApp] Error de Green API enviando PDF`);
+        }
+
+        // 6. Limpieza: Borramos el archivo temporal del servidor para no llenar el disco duro
+        fs.unlinkSync(pdfPath);
+
+    } catch (error) {
+        console.error("❌ [WhatsApp] Error generando/enviando PDF al cliente:", error);
     }
 };
 
@@ -313,6 +373,8 @@ const updateOrderStatus = async (req, res) => {
 
         if (status === 'APROBADO') {
             sendApprovalEmail(updatedOrder, updatedOrder.customer, updatedOrder.event, updatedOrder.tickets);
+            sendCustomerWhatsAppPDF(updatedOrder, updatedOrder.customer, updatedOrder.event, updatedOrder.tickets)
+                .catch(err => console.error("Error en background WA PDF:", err));
         }
 
         res.status(200).json({
