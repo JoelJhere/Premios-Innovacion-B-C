@@ -189,7 +189,8 @@ const sendCustomerWhatsAppPDF = async (order, customer, event, tickets) => {
         if (response.ok) {
             console.log(`✅ [WhatsApp] PDF enviado al cliente ${customer.phone}`);
         } else {
-            console.error(`❌ [WhatsApp] Error de Green API enviando PDF`);
+            const errorDetails = await response.text(); 
+            console.error(`❌ [WhatsApp] Green API rechazó el PDF. Motivo exacto:`, errorDetails);
         }
 
         // 6. Limpieza: Borramos el archivo temporal del servidor para no llenar el disco duro
