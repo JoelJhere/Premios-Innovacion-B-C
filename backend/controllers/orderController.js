@@ -4,7 +4,6 @@ const nodemailer = require('nodemailer');
 const prisma = new PrismaClient();
 
 const fs = require('fs');
-const FormData = require('form-data');
 const { generarPdfTickets } = require('../utils/pdfGenerator');
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -150,40 +149,41 @@ const sendCustomerWhatsAppPDF = async (order, customer, event, tickets) => {
     const GREEN_API_ID = (process.env.GREEN_API_ID_INSTANCE || '').trim();
     const GREEN_API_TOKEN = (process.env.GREEN_API_TOKEN_INSTANCE || '').trim();
     
-    // Si no hay API o el cliente no dejó celular, no hacemos nada
     if (!GREEN_API_ID || !GREEN_API_TOKEN || !customer.phone) return;
 
     try {
         // 1. Generamos el PDF físicamente en el servidor
         const pdfPath = await generarPdfTickets(order, customer, event, tickets);
 
-        // 2. Preparamos la conexión a Green-API para enviar archivos
+        // 2. Preparamos la conexión a Green-API
         const GREEN_API_BASE = (process.env.GREEN_API_URL || 'https://7107.api.greenapi.com').trim();
         const endpoint = `${GREEN_API_BASE}/waInstance${GREEN_API_ID}/sendFileByUpload/${GREEN_API_TOKEN}`;
         
-        // WhatsApp requiere código de país. Asumimos Perú (+51) si no lo tiene
-        let phoneStr = customer.phone.replace(/\D/g, ''); // Quitamos espacios o guiones
+        let phoneStr = customer.phone.replace(/\D/g, ''); 
         if (phoneStr.length === 9) phoneStr = `51${phoneStr}`; 
         const chatId = `${phoneStr}@c.us`;
 
-        // 3. El texto amigable (Caption)
+        // 3. El texto amigable
         const captionText = `¡Hola *${customer.fullName}*! 🎉\n\n` +
             `Te saluda el equipo de Innovación B&C. Hemos validado exitosamente tu pago.\n\n` +
             `Adjunto a este mensaje encontrarás un PDF con tus *${tickets.length} tickets oficiales* para el sorteo de *${event.name}*.\n\n` +
             `¡Te deseamos muchísima suerte! 🍀`;
 
-        // 4. Armamos el formulario con el archivo
+        // 👇 LA MAGIA NATIVA DE NODE.JS 👇
+        // 4. Leemos el archivo y lo convertimos a Blob (Formato moderno para Fetch)
+        const fileBuffer = fs.readFileSync(pdfPath);
+        const fileBlob = new Blob([fileBuffer], { type: 'application/pdf' });
+
+        // 5. Usamos el FormData global de Node (sin librerías externas)
         const formData = new FormData();
         formData.append('chatId', chatId);
         formData.append('caption', captionText);
-        formData.append('file', fs.createReadStream(pdfPath));
+        formData.append('file', fileBlob, 'tickets.pdf'); 
 
-        // 5. Enviamos la petición
+        // 6. Petición limpia y directa
         const response = await fetch(endpoint, {
             method: 'POST',
-            headers: formData.getHeaders(),
-            body: formData,
-            // Importante: no setear el header 'Content-Type', FormData lo hace automático
+            body: formData
         });
 
         if (response.ok) {
@@ -193,7 +193,7 @@ const sendCustomerWhatsAppPDF = async (order, customer, event, tickets) => {
             console.error(`❌ [WhatsApp] Green API rechazó el PDF. Motivo exacto:`, errorDetails);
         }
 
-        // 6. Limpieza: Borramos el archivo temporal del servidor para no llenar el disco duro
+        // 7. Limpieza
         fs.unlinkSync(pdfPath);
 
     } catch (error) {
