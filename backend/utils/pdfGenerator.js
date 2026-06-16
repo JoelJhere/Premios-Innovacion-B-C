@@ -4,100 +4,95 @@ const fs = require('fs');
 const path = require('path');
 
 const generarPdfTickets = async (order, customer, event, tickets) => {
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => { 
         try {
-            // Creamos un nombre de archivo único temporal
             const fileName = `Tickets_${order.yapeTxId}_${Date.now()}.pdf`;
             const tempDir = path.join(__dirname, '..', 'temp');
             const filePath = path.join(tempDir, fileName);
             
-            // Nos aseguramos de que exista la carpeta temporal
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir);
             }
 
-            // Iniciamos el documento con tamaño A4 estándar
-            const doc = new PDFDocument({ margin: 50, size: 'A4' });
+            const doc = new PDFDocument({ margin: 40, size: 'A4' });
             const stream = fs.createWriteStream(filePath);
             doc.pipe(stream);
 
-            // --- PALETA DE COLORES ---
             const colorOro = '#d4af37';
             const colorGrisOscuro = '#1a1a1a';
             const colorGrisClaro = '#f9f9f9';
+            const colorLinea = '#e0e0e0';
 
-            // --- 1. ENCABEZADO (Banner Oscuro) ---
-            doc.rect(0, 0, doc.page.width, 110).fill(colorGrisOscuro);
-            
-            // Título principal
-            doc.fillColor(colorOro).fontSize(28).font('Helvetica-Bold')
-               .text('INNOVACIÓN B&C', 0, 35, { align: 'center', characterSpacing: 2 });
-            
-            // Subtítulo
-            doc.fillColor('#ffffff').fontSize(11).font('Helvetica')
-               .text('TICKETS DIGITALES OFICIALES', 0, 70, { align: 'center', characterSpacing: 3 });
+            // --- 1. ENCABEZADO DE LA HOJA ---
+            doc.fillColor(colorGrisOscuro).fontSize(24).font('Helvetica-Bold')
+               .text('INNOVACIÓN B&C', { align: 'center', characterSpacing: 2 });
+            doc.fillColor(colorOro).fontSize(10).font('Helvetica-Bold')
+               .text('TICKETS DIGITALES OFICIALES', { align: 'center', characterSpacing: 3 });
+            doc.moveDown(1.5);
 
-            // --- 2. DATOS DE LA COMPRA ---
-            doc.moveDown(4); // Bajamos el cursor después del banner
-            doc.fillColor(colorGrisOscuro).fontSize(16).font('Helvetica-Bold')
-               .text('¡Compra Verificada Exitosamente!');
+            doc.fillColor(colorGrisOscuro).fontSize(14).font('Helvetica-Bold')
+               .text('¡Compra Verificada Exitosamente!', 40);
             doc.moveDown(0.5);
             
-            // Detalles estructurados
-            doc.fontSize(11);
-            doc.font('Helvetica-Bold').text('Titular: ', { continued: true }).font('Helvetica').text(`${customer.fullName}`);
-            doc.font('Helvetica-Bold').text('DNI: ', { continued: true }).font('Helvetica').text(`${customer.dni}`);
-            doc.font('Helvetica-Bold').text('Sorteo: ', { continued: true }).font('Helvetica').text(`${event.name}`);
-            doc.font('Helvetica-Bold').text('N° Operación: ', { continued: true }).font('Helvetica').text(`${order.yapeTxId}`);
-            doc.moveDown(2);
+            doc.fontSize(11).font('Helvetica');
+            doc.fillColor(colorGrisOscuro).text('Sorteo: ', { continued: true }).font('Helvetica-Bold').text(`${event.name}`);
+            doc.font('Helvetica').text('N° Operación Yape: ', { continued: true }).font('Helvetica-Bold').text(`${order.yapeTxId}`);
+            doc.moveDown(1.5);
 
-            // --- 3. DIBUJO DE CADA TICKET ---
-            tickets.forEach((t, index) => {
-                // Protección de salto de página: Si no cabe en la hoja, creamos una nueva
-                if (doc.y > 680) {
+            let currentY = doc.y;
+
+            // --- 2. DIBUJO DE CADA TICKET ---
+            for (let i = 0; i < tickets.length; i++) {
+                const t = tickets[i];
+
+                if (currentY + 240 > 780) {
                     doc.addPage();
+                    currentY = 50; 
                 }
 
-                const currentY = doc.y;
-
-                // Dibujar el borde del ticket (Caja color oro)
-                doc.roundedRect(50, currentY, doc.page.width - 100, 90, 8)
+                doc.roundedRect(40, currentY, 515, 240, 8)
                    .lineWidth(1.5)
-                   .stroke(colorOro);
+                   .fillAndStroke(colorGrisClaro, colorOro);
 
-                // Dibujar el fondo sutil del ticket
-                doc.roundedRect(51, currentY + 1, doc.page.width - 102, 88, 7)
-                   .fill(colorGrisClaro);
+                doc.fillColor(colorOro).fontSize(10).font('Helvetica-Bold')
+                   .text(`TICKET OFICIAL ${i + 1} DE ${tickets.length}`, 40, currentY + 15, { align: 'center', width: 515, characterSpacing: 1 });
 
-                // Texto superior del ticket
-                doc.fillColor(colorOro).fontSize(9).font('Helvetica-Bold')
-                   .text(`TICKET OFICIAL ${index + 1} DE ${tickets.length}`, 75, currentY + 15, { characterSpacing: 1 });
+                doc.fillColor(colorGrisOscuro).fontSize(30).font('Helvetica-Bold')
+                   .text(t.ticketCode, 40, currentY + 35, { align: 'center', width: 515 });
+
+                // 👇 LA MAGIA SIN LIBRERÍAS 👇
+                // Descargamos el QR directamente de la misma API que usas en React y Gmail
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${t.securityHash}&margin=1`;
+                const qrResponse = await fetch(qrUrl);
+                const qrArrayBuffer = await qrResponse.arrayBuffer();
+                const qrBuffer = Buffer.from(qrArrayBuffer); // Lo convertimos a formato nativo de Node.js
                 
-                // Código del ticket (Grande)
-                doc.fillColor(colorGrisOscuro).fontSize(24).font('Helvetica-Bold')
-                   .text(`${t.ticketCode}`, 75, currentY + 32);
+                // Lo dibujamos en el PDF
+                doc.image(qrBuffer, 242, currentY + 80, { width: 110 });
+
+                doc.moveTo(60, currentY + 200).lineTo(535, currentY + 200).lineWidth(1).stroke(colorLinea);
                 
-                // Código Hash (Pequeño abajo)
-                doc.fillColor('#888888').fontSize(9).font('Helvetica')
-                   .text(`HASH: ${t.securityHash}`, 75, currentY + 65);
+                doc.fillColor('#555555').fontSize(9).font('Helvetica').text('Titular:', 60, currentY + 210);
+                doc.fillColor(colorGrisOscuro).font('Helvetica-Bold').text(customer.fullName.toUpperCase(), 40, currentY + 210, { align: 'right', width: 495 });
+                
+                doc.fillColor('#555555').font('Helvetica').text('DNI / HASH:', 60, currentY + 223);
+                doc.fillColor(colorGrisOscuro).font('Helvetica-Bold').text(`${customer.dni}  |  ${t.securityHash}`, 40, currentY + 223, { align: 'right', width: 495 });
 
-                doc.moveDown(5.5); // Dar espacio para dibujar el siguiente
-            });
+                currentY += 265;
+            }
 
-            // --- 4. PIE DE PÁGINA ---
-            doc.moveDown(2);
-            doc.fillColor('#666666').fontSize(10).font('Helvetica-Oblique')
-               .text('Este documento es un comprobante válido. Los códigos hash garantizan la autenticidad de sus boletos.', { align: 'center' });
+            // --- 3. PIE DE PÁGINA ---
+            if (currentY > 750) {
+                doc.addPage();
+                currentY = 50;
+            }
+            doc.fillColor('#777777').fontSize(9).font('Helvetica-Oblique')
+               .text('Este documento es un comprobante oficial. Guarde este archivo digital para validar su identidad en caso de resultar ganador.', 40, currentY + 10, { align: 'center', width: 515 });
 
             doc.end();
 
-            // Cuando termine de escribir el archivo, resolvemos la promesa
-            stream.on('finish', () => {
-                resolve(filePath);
-            });
-            stream.on('error', (err) => {
-                reject(err);
-            });
+            stream.on('finish', () => resolve(filePath));
+            stream.on('error', reject);
 
         } catch (error) {
             reject(error);
