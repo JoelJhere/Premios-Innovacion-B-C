@@ -181,6 +181,7 @@ const sendCustomerWhatsAppPDF = async (order, customer, event, tickets) => {
         // 5. Enviamos la petición
         const response = await fetch(endpoint, {
             method: 'POST',
+            headers: formData.getHeaders(),
             body: formData,
             // Importante: no setear el header 'Content-Type', FormData lo hace automático
         });
