@@ -77,8 +77,8 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
   };
 
   const irAPasoPago = () => {
-    if (!formData.nombres.trim() || !formData.dni || !formData.celular || !formData.correo.trim()) {    
-      setError('Por favor, completa todos tus datos personales.'); return;
+    if (!formData.nombres.trim() || !formData.dni || !formData.celular) {
+      setError('Por favor, completa obligatoriamente tus nombres, DNI y número de celular.'); return;
     }
     if (formData.nombres.trim().split(' ').length < 2) {
       setError('Ingresa al menos un nombre y un apellido.'); return;
@@ -90,9 +90,10 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
       setError('El celular debe tener 9 dígitos y empezar con 9.'); return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.correo)) {
-      setError('Ingresa un correo electrónico válido.'); return;
+    if (formData.correo && !emailRegex.test(formData.correo)) {
+      setError('Si ingresas tu correo, asegúrate de que sea válido.'); return;
     }
+    
     setError('');
     setPaso(2);
     guardarEstadoCompra(formData, 2, cantidad);
@@ -124,7 +125,7 @@ export default function PaymentModal({ isOpen, onClose, premio, onForceOpen }) {
             dni: formData.dni,
             fullName: formData.nombres.trim(),
             phone: formData.celular,
-            email: formData.correo.trim()
+            email: formData.correo.trim() || null
           }
         })
       });

@@ -57,7 +57,7 @@ model Customer {
   dni       String   @unique
   fullName  String
   phone     String
-  email     String   @unique 
+  email     String?   @unique 
   password  String?  
   isGuest   Boolean  @default(false)
   orders    Order[]  
